@@ -1,0 +1,12 @@
+[submodule "telax-proto"]
+	path = telax-proto
+	url = https://github.com/shezw/telax-proto.git
+[submodule "telax-hub"]
+	path = telax-hub
+	url = https://github.com/shezw/telax-hub.git
+[submodule "telax-node"]
+	path = telax-node
+	url = https://github.com/shezw/telax-node.git
+[submodule "telax-client"]
+	path = telax-client
+	url = https://github.com/shezw/telax-client.git

@@ -1,0 +1,15 @@
+# TelaX Studio
+# .gitignore    2026-12-31
+#
+# @link    : https://github.com/shezw/telax
+# @author  : shezw
+# @email   : hello@shezw.com
+
+.agent/
+.DS_Store
+dist/
+bin/
+.cache/
+*.db
+*.db-shm
+*.db-wal

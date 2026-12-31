@@ -1,0 +1,14 @@
+// TelaX Studio
+// go.work    2026-12-31
+//
+// @link    : https://github.com/shezw/telax
+// @author  : shezw
+// @email   : hello@shezw.com
+
+go 1.24
+
+use (
+	./telax-proto
+	./telax-hub
+	./telax-node
+)
