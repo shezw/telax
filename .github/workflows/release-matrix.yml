@@ -5,7 +5,7 @@
 # @author  : shezw
 # @email   : hello@shezw.com
 
-name: Build & Release TelaX 14-Target Matrix
+name: Build & Release TelaX Full GUI & CLI Matrix
 
 on:
   push:
@@ -14,16 +14,16 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Release tag to publish or update (e.g. v1.0.0)"
+        description: "Release tag to publish or update (e.g. v1.1.0)"
         required: false
-        default: "v1.0.0"
+        default: "v1.1.0"
 
 permissions:
   contents: write
 
 jobs:
   go-matrix:
-    name: Hub (5) & Node (3) Static Go Binaries
+    name: Hub (5) & Node (3) Static CLI/Headless Binaries
     runs-on: ubuntu-latest
     steps:
       - name: Checkout umbrella & submodules
@@ -42,7 +42,7 @@ jobs:
       - name: Cross-compile 8 static binaries (incl. linux-arm32)
         run: ./scripts/build-matrix.sh
 
-      - name: Upload Hub & Node binaries
+      - name: Upload Hub & Node static binaries
         uses: actions/upload-artifact@v4
         with:
           name: telax-go-binaries
@@ -51,7 +51,7 @@ jobs:
             dist/telax-node-*
 
   client-matrix:
-    name: Desktop Client (${{ matrix.label }})
+    name: Desktop GUI Bundles (${{ matrix.label }})
     strategy:
       fail-fast: false
       matrix:
@@ -88,6 +88,11 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Set up Go (for bundled Hub & Node GUI app daemons)
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
       - name: Install Linux WebKit2GTK & AppImage dependencies
         if: startsWith(matrix.label, 'linux-')
         run: |
@@ -105,38 +110,72 @@ jobs:
         with:
           targets: ${{ matrix.target }}
 
-      - name: Package macOS DMG
+      - name: Import macOS Developer ID Certificate (when secrets configured)
         if: startsWith(matrix.label, 'macos-')
+        env:
+          MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          if [[ -n "${MACOS_CERTIFICATE_P12}" && -n "${MACOS_CERTIFICATE_PASSWORD}" ]]; then
+            KEYCHAIN_PATH="${RUNNER_TEMP}/telax-signing.keychain-db"
+            KEYCHAIN_PASS="$(uuidgen)"
+            echo "${MACOS_CERTIFICATE_P12}" | base64 --decode > "${RUNNER_TEMP}/cert.p12"
+            security create-keychain -p "${KEYCHAIN_PASS}" "${KEYCHAIN_PATH}"
+            security set-keychain-settings -lut 21600 "${KEYCHAIN_PATH}"
+            security unlock-keychain -p "${KEYCHAIN_PASS}" "${KEYCHAIN_PATH}"
+            security import "${RUNNER_TEMP}/cert.p12" -P "${MACOS_CERTIFICATE_PASSWORD}" -A -t cert -f pkcs12 -k "${KEYCHAIN_PATH}"
+            security list-keychain -d user -s "${KEYCHAIN_PATH}" login.keychain-db
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "${KEYCHAIN_PASS}" "${KEYCHAIN_PATH}"
+            rm -f "${RUNNER_TEMP}/cert.p12"
+          fi
+
+      - name: Package macOS DMGs (Client + Hub + Node, with optional Notarization)
+        if: startsWith(matrix.label, 'macos-')
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
         run: ./scripts/package-client-macos.sh "${{ matrix.target }}" "${{ matrix.label }}"
 
-      - name: Package Linux AppImage
+      - name: Package Linux AppImages (Client + Hub + Node)
         if: startsWith(matrix.label, 'linux-')
         run: ./scripts/package-client-linux.sh "${{ matrix.target }}" "${{ matrix.label }}" "${{ matrix.appimage_arch }}"
 
-      - name: Package Windows MSI
+      - name: Package Windows MSIs (Client + Hub + Node)
         if: startsWith(matrix.label, 'windows-')
         shell: pwsh
         run: ./scripts/package-client-windows.ps1 -RustTarget "${{ matrix.target }}" -Label "${{ matrix.label }}" -WixArch "${{ matrix.wix_arch }}"
 
-      - name: Upload Client Bundle (${{ matrix.label }})
+      - name: Upload Desktop GUI Bundles (${{ matrix.label }})
         uses: actions/upload-artifact@v4
         with:
-          name: telax-client-${{ matrix.label }}
-          path: dist/telax-client-${{ matrix.label }}.*
+          name: telax-gui-${{ matrix.label }}
+          path: |
+            dist/telax-client-${{ matrix.label }}.*
+            dist/telax-hub-${{ matrix.label }}.dmg
+            dist/telax-hub-${{ matrix.label }}.msi
+            dist/telax-hub-${{ matrix.label }}.AppImage
+            dist/telax-node-${{ matrix.label }}.dmg
+            dist/telax-node-${{ matrix.label }}.msi
+            dist/telax-node-${{ matrix.label }}.AppImage
 
   publish-release:
-    name: Publish 14-Target GitHub Release
+    name: Publish GitHub Release & Trigger Pages CDN
     needs: [go-matrix, client-matrix]
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - name: Download all 14 matrix artifacts
+      - name: Download all matrix artifacts
         uses: actions/download-artifact@v4
         with:
           path: release-staging
           merge-multiple: true
 
-      - name: Verify & upload all 14 assets to GitHub Release
+      - name: Upload all GUI & CLI assets to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           INPUT_TAG: ${{ inputs.release_tag }}
@@ -146,14 +185,12 @@ jobs:
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             TAG="${REF_NAME}"
           else
-            TAG="${INPUT_TAG:-v1.0.0}"
+            TAG="${INPUT_TAG:-v1.1.0}"
           fi
           ls -lh release-staging/
-          COUNT=$(ls -1 release-staging/telax-* | wc -l | tr -d ' ')
-          echo "Uploading ${COUNT} artifacts to Release ${TAG}..."
           if ! gh release view "${TAG}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release create "${TAG}" -R "${GITHUB_REPOSITORY}" \
-              --title "TelaX Studio ${TAG} — 14-Target Multi-Device AIGC Matrix" \
-              --notes "Full 14-target cross-platform release across Hub (5 targets incl. linux-arm32), Compute Node (3 targets), and Workbench Desktop Client (6 targets: macOS DMG, Windows MSI, Linux AppImage)."
+              --title "TelaX Studio ${TAG} — Zero-CLI Native GUI & Boot Autostart Suite" \
+              --notes "Native double-clickable GUI desktop installers (.dmg / .msi / .AppImage) + headless CLI binaries across Hub, Compute Node, and Workbench Client with built-in OS boot autostart and Style B/D spatial layouts."
           fi
           gh release upload "${TAG}" release-staging/telax-* -R "${GITHUB_REPOSITORY}" --clobber

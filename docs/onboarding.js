@@ -28,26 +28,27 @@
   const PRIMARY_DL_BASE = `${SCRIPT_ROOT}/dl`;
 
   // Canonical 14-target build matrix across Hub/Server (5), Compute Node (3), and Client (6)
+  // Desktop targets default to zero-CLI double-clickable GUI bundles (.dmg / .msi / .AppImage); headless/CLI scripts use raw static binaries.
   const TARGETS = {
     hub: [
-      { key: "windows-x64", ext: "exe", zh: "Windows (x64)", en: "Windows (x64)" },
-      { key: "macos-arm64", ext: "", zh: "macOS (arm64 · Apple Silicon)", en: "macOS (arm64 · Apple Silicon)" },
-      { key: "linux-x64", ext: "", zh: "Linux (x64)", en: "Linux (x64)" },
-      { key: "linux-arm64", ext: "", zh: "Linux (arm64)", en: "Linux (arm64)" },
-      { key: "linux-arm32", ext: "", zh: "Linux (arm32 · ARMv7 轻量网关)", en: "Linux (arm32 · ARMv7 Edge)" }
+      { key: "windows-x64", ext: "msi", cliExt: "exe", zh: "Windows (x64 · 桌面图形安装包 .msi)", en: "Windows (x64 · GUI Installer .msi)" },
+      { key: "macos-arm64", ext: "dmg", cliExt: "", zh: "macOS (arm64 · 桌面应用 .dmg)", en: "macOS (arm64 · Desktop App .dmg)" },
+      { key: "linux-x64", ext: "AppImage", cliExt: "", zh: "Linux (x64 · 双击图形包 .AppImage)", en: "Linux (x64 · GUI .AppImage)" },
+      { key: "linux-arm64", ext: "AppImage", cliExt: "", zh: "Linux (arm64 · 双击图形包 .AppImage)", en: "Linux (arm64 · GUI .AppImage)" },
+      { key: "linux-arm32", ext: "", cliExt: "", zh: "Linux (arm32 · ARMv7 无头轻量网关)", en: "Linux (arm32 · ARMv7 Headless Edge)" }
     ],
     node: [
-      { key: "windows-x64", ext: "exe", zh: "Windows (x64 · NVIDIA CUDA)", en: "Windows (x64 · NVIDIA CUDA)" },
-      { key: "macos-arm64", ext: "", zh: "macOS (arm64 · Apple Silicon MPS)", en: "macOS (arm64 · Apple Silicon MPS)" },
-      { key: "linux-x64", ext: "", zh: "Linux (x64 · CUDA / ROCm)", en: "Linux (x64 · CUDA / ROCm)" }
+      { key: "windows-x64", ext: "msi", cliExt: "exe", zh: "Windows (x64 · NVIDIA 图形节点 .msi)", en: "Windows (x64 · NVIDIA GUI .msi)" },
+      { key: "macos-arm64", ext: "dmg", cliExt: "", zh: "macOS (arm64 · Apple Silicon 图形节点 .dmg)", en: "macOS (arm64 · Apple Silicon GUI .dmg)" },
+      { key: "linux-x64", ext: "AppImage", cliExt: "", zh: "Linux (x64 · CUDA 图形节点 .AppImage)", en: "Linux (x64 · CUDA GUI .AppImage)" }
     ],
     client: [
-      { key: "macos-arm64", ext: "dmg", zh: "macOS (arm64 · Apple Silicon)", en: "macOS (arm64 · Apple Silicon)" },
-      { key: "macos-x64", ext: "dmg", zh: "macOS (x64 · Intel)", en: "macOS (x64 · Intel)" },
-      { key: "windows-x64", ext: "msi", zh: "Windows (x64)", en: "Windows (x64)" },
-      { key: "windows-arm64", ext: "msi", zh: "Windows (arm64)", en: "Windows (arm64)" },
-      { key: "linux-x64", ext: "AppImage", zh: "Linux (x64)", en: "Linux (x64)" },
-      { key: "linux-arm64", ext: "AppImage", zh: "Linux (arm64)", en: "Linux (arm64)" }
+      { key: "macos-arm64", ext: "dmg", cliExt: "dmg", zh: "macOS (arm64 · Apple Silicon)", en: "macOS (arm64 · Apple Silicon)" },
+      { key: "macos-x64", ext: "dmg", cliExt: "dmg", zh: "macOS (x64 · Intel)", en: "macOS (x64 · Intel)" },
+      { key: "windows-x64", ext: "msi", cliExt: "msi", zh: "Windows (x64)", en: "Windows (x64)" },
+      { key: "windows-arm64", ext: "msi", cliExt: "msi", zh: "Windows (arm64)", en: "Windows (arm64)" },
+      { key: "linux-x64", ext: "AppImage", cliExt: "AppImage", zh: "Linux (x64)", en: "Linux (x64)" },
+      { key: "linux-arm64", ext: "AppImage", cliExt: "AppImage", zh: "Linux (arm64)", en: "Linux (arm64)" }
     ]
   };
 
@@ -78,16 +79,16 @@
       },
       blocks: {
         hub: {
-          title: "安装主机 / 服务程序 (telax-hub)",
-          sub: "工作室唯一控制中枢（无需显卡与大硬盘）：负责 PostgreSQL 跨职能权限资产库、任务路由与 0 字节 P2P 模型寻址。"
+          title: "安装主机 / 服务程序 (TelaX Hub)",
+          sub: "双击即用图形服务端（免命令行，内置一键开机自动启动与 6 位配对口令实时刷新，默认端口 :8798，不与旧版 8788 冲突）。"
         },
         node: {
-          title: "安装算力节点 (telax-node)",
-          sub: "部署在每台 GPU 子设备上：支持单卡显存隔离调度、封闭能力包下发与 16MiB 分块局域网 P2P 模型共享做种。"
+          title: "安装算力节点 (TelaX Node)",
+          sub: "双击打开图形节点窗口：即时自检本机 GPU/显存与 FFmpeg 可用性、一键扫描局域网主机配对、支持后台静默开机自启与 P2P 做种。"
         },
         client: {
-          title: "安装客户端 (telax-client)",
-          sub: "跨职能成员桌面工作台：72px 像素键帽、16 帧零解码悬停刮擦、20GB 本地 CAS 缓存与 ABCD 导演锁审片。"
+          title: "安装客户端 (TelaX Studio)",
+          sub: "跨职能成员桌面工作台：完整支持 E 矩阵 / B 清透 / D 空间玻璃三套独立布局、16 帧零解码悬停刮擦与 ABCD 导演锁审片。"
         }
       }
     },
@@ -190,7 +191,7 @@
   }
 
   function effectiveHost() {
-    return state.hubHost.trim() || "192.168.100.10:8788";
+    return state.hubHost.trim() || "192.168.100.10:8798";
   }
 
   function effectivePin() {
@@ -225,9 +226,9 @@
     if (role === "hub") {
       const pgHint = targetObj.key === "linux-arm32" ? ' --db-dsn "postgres://telax@127.0.0.1:5432/telax"' : "";
       if (isWin) {
-        return `irm ${PAGES_ROOT}/install.ps1 -OutFile install.ps1; .\\install.ps1 -Role hub -Arch ${targetObj.key}; telax-hub.exe serve --addr 0.0.0.0:8788`;
+        return `irm ${PAGES_ROOT}/install.ps1 -OutFile install.ps1; .\\install.ps1 -Role hub -Arch ${targetObj.key}; telax-hub.exe service install; telax-hub.exe`;
       }
-      return `curl -fsSL ${PAGES_ROOT}/install.sh | sh -s -- --role hub --target ${targetObj.key} && ~/.telax/bin/telax-hub serve --addr 0.0.0.0:8788${pgHint}`;
+      return `curl -fsSL ${PAGES_ROOT}/install.sh | sh -s -- --role hub --target ${targetObj.key} && ~/.telax/bin/telax-hub service install && ~/.telax/bin/telax-hub serve --addr 0.0.0.0:8798${pgHint}`;
     }
 
     if (role === "node") {

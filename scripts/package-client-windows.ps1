@@ -17,7 +17,7 @@ $TauriDir = Join-Path $RootDir "telax-client\src-tauri"
 $OutDir = Join-Path $RootDir "dist"
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
-Write-Host "[CLIENT-WINDOWS] Compiling telax-client ($RustTarget)..."
+Write-Host "[WINDOWS] Compiling native Tauri desktop host ($RustTarget)..."
 Push-Location $TauriDir
 cargo build --release --target $RustTarget
 if ($LASTEXITCODE -ne 0) {
@@ -26,84 +26,118 @@ if ($LASTEXITCODE -ne 0) {
 }
 Pop-Location
 
-$ExePath = Join-Path $TauriDir "target\$RustTarget\release\telax-client.exe"
+$HostExe = Join-Path $TauriDir "target\$RustTarget\release\telax-client.exe"
 $IcoPath = Join-Path $TauriDir "icons\icon.ico"
-if (-not (Test-Path $ExePath)) {
-    throw "Compiled executable missing at $ExePath"
+if (-not (Test-Path $HostExe)) {
+    throw "Compiled executable missing at $HostExe"
 }
 
-# Use WiX v3.14.1 (supports both x64 and arm64 MSI targets)
 $WixZip = Join-Path $env:TEMP "wix314-binaries.zip"
 $WixBin = Join-Path $env:TEMP "wix314-bin"
 if (-not (Test-Path (Join-Path $WixBin "candle.exe"))) {
-    Write-Host "[CLIENT-WINDOWS] Fetching WiX v3.14.1 binaries..."
+    Write-Host "[WINDOWS] Fetching WiX v3.14.1 binaries..."
     Invoke-WebRequest -Uri "https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip" -OutFile $WixZip
     New-Item -ItemType Directory -Force -Path $WixBin | Out-Null
     Expand-Archive -Path $WixZip -DestinationPath $WixBin -Force
 }
 
-$StageDir = Join-Path $env:TEMP "telax-msi-$Label"
-if (Test-Path $StageDir) { Remove-Item -Recurse -Force $StageDir }
-New-Item -ItemType Directory -Force -Path $StageDir | Out-Null
+function Build-TelaXMsi {
+    param(
+        [string]$ProductName,
+        [string]$UpgradeGuid,
+        [string]$CompGuid,
+        [string]$ShortcutGuid,
+        [string]$MainExeName,
+        [string]$OutMsiName,
+        [string]$DaemonSrcPath = "",
+        [string]$DaemonDstName = "",
+        [bool]$RegisterProtocol = $false
+    )
 
-$WxsPath = Join-Path $StageDir "telax-client.wxs"
-$WixObjPath = Join-Path $StageDir "telax-client.wixobj"
-$OutMsi = Join-Path $OutDir "telax-client-$Label.msi"
+    $StageDir = Join-Path $env:TEMP "telax-msi-$OutMsiName"
+    if (Test-Path $StageDir) { Remove-Item -Recurse -Force $StageDir }
+    New-Item -ItemType Directory -Force -Path $StageDir | Out-Null
 
-$WxsXml = @"
+    $DaemonXml = ""
+    if ($DaemonSrcPath -ne "" -and (Test-Path $DaemonSrcPath)) {
+        $DaemonXml = "<File Id=`"DaemonEXE`" Name=`"$DaemonDstName`" Source=`"$DaemonSrcPath`" />"
+    }
+
+    $ProtoXml = ""
+    if ($RegisterProtocol) {
+        $ProtoXml = @"
+        <RegistryKey Root="HKCR" Key="telax-pair">
+          <RegistryValue Type="string" Value="URL:TelaX Studio Pairing Protocol" />
+          <RegistryValue Name="URL Protocol" Type="string" Value="" />
+          <RegistryKey Key="DefaultIcon">
+            <RegistryValue Type="string" Value="&quot;[INSTALLFOLDER]$MainExeName&quot;,0" />
+          </RegistryKey>
+          <RegistryKey Key="shell\open\command">
+            <RegistryValue Type="string" Value="&quot;[INSTALLFOLDER]$MainExeName&quot; &quot;%1&quot;" />
+          </RegistryKey>
+        </RegistryKey>
+"@
+    }
+
+    $RegSlug = ($ProductName -replace '\s+', '')
+    $WxsPath = Join-Path $StageDir "installer.wxs"
+    $WixObjPath = Join-Path $StageDir "installer.wixobj"
+    $OutMsi = Join-Path $OutDir $OutMsiName
+
+    $WxsXml = @"
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <Product Id="*"
-           Name="TelaX Studio"
+           Name="$ProductName"
            Language="1033"
-           Version="1.0.0.0"
+           Version="1.1.0.0"
            Manufacturer="TelaX Studio"
-           UpgradeCode="7B4C9E2A-51D4-4E8B-9A31-6C20F18E1001">
+           UpgradeCode="$UpgradeGuid">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
-    <MajorUpgrade DowngradeErrorMessage="A newer version of TelaX Studio is already installed." />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of $ProductName is already installed." />
     <MediaTemplate EmbedCab="yes" />
     <Icon Id="ProductIcon" SourceFile="$IcoPath" />
     <Property Id="ARPPRODUCTICON" Value="ProductIcon" />
 
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="ProgramFiles64Folder">
-        <Directory Id="INSTALLFOLDER" Name="TelaX Studio" />
+        <Directory Id="INSTALLFOLDER" Name="$ProductName" />
       </Directory>
       <Directory Id="ProgramMenuFolder">
-        <Directory Id="ApplicationProgramsFolder" Name="TelaX Studio" />
+        <Directory Id="ApplicationProgramsFolder" Name="$ProductName" />
       </Directory>
+      <Directory Id="DesktopFolder" Name="Desktop" />
     </Directory>
 
     <DirectoryRef Id="INSTALLFOLDER">
-      <Component Id="MainExecutable" Guid="9D3A1F84-62C1-4B7E-8A12-3F50D29C1002">
-        <File Id="TelaXClientEXE" Name="telax-client.exe" Source="$ExePath" KeyPath="yes" />
-        <RegistryKey Root="HKCR" Key="telax-pair">
-          <RegistryValue Type="string" Value="URL:TelaX Studio Pairing Protocol" />
-          <RegistryValue Name="URL Protocol" Type="string" Value="" />
-          <RegistryKey Key="DefaultIcon">
-            <RegistryValue Type="string" Value="&quot;[INSTALLFOLDER]telax-client.exe&quot;,0" />
-          </RegistryKey>
-          <RegistryKey Key="shell\open\command">
-            <RegistryValue Type="string" Value="&quot;[INSTALLFOLDER]telax-client.exe&quot; &quot;%1&quot;" />
-          </RegistryKey>
-        </RegistryKey>
+      <Component Id="MainExecutable" Guid="$CompGuid">
+        <File Id="PrimaryEXE" Name="$MainExeName" Source="$HostExe" KeyPath="yes" />
+        $DaemonXml
+        $ProtoXml
       </Component>
     </DirectoryRef>
 
     <DirectoryRef Id="ApplicationProgramsFolder">
-      <Component Id="ApplicationShortcut" Guid="4E2B8C19-39A5-4F1D-9B73-8A41E30D1003">
+      <Component Id="ApplicationShortcut" Guid="$ShortcutGuid">
         <Shortcut Id="StartMenuShortcut"
-                  Name="TelaX Studio"
-                  Description="TelaX Studio Multi-Device AIGC Workbench"
-                  Target="[INSTALLFOLDER]telax-client.exe"
+                  Name="$ProductName"
+                  Description="$ProductName Desktop Console"
+                  Target="[INSTALLFOLDER]$MainExeName"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="ProductIcon" />
+        <Shortcut Id="DesktopShortcut"
+                  Directory="DesktopFolder"
+                  Name="$ProductName"
+                  Description="$ProductName Desktop Console"
+                  Target="[INSTALLFOLDER]$MainExeName"
                   WorkingDirectory="INSTALLFOLDER"
                   Icon="ProductIcon" />
         <RemoveFolder Id="CleanUpShortCut" Directory="ApplicationProgramsFolder" On="uninstall" />
-        <RegistryValue Root="HKCU" Key="Software\TelaXStudio" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+        <RegistryValue Root="HKCU" Key="Software\$RegSlug" Name="installed" Type="integer" Value="1" KeyPath="yes" />
       </Component>
     </DirectoryRef>
 
-    <Feature Id="ProductFeature" Title="TelaX Studio" Level="1">
+    <Feature Id="ProductFeature" Title="$ProductName" Level="1">
       <ComponentRef Id="MainExecutable" />
       <ComponentRef Id="ApplicationShortcut" />
     </Feature>
@@ -111,13 +145,64 @@ $WxsXml = @"
 </Wix>
 "@
 
-Set-Content -Path $WxsPath -Value $WxsXml -Encoding UTF8
+    Set-Content -Path $WxsPath -Value $WxsXml -Encoding UTF8
 
-& (Join-Path $WixBin "candle.exe") -nologo -arch $WixArch -out $WixObjPath $WxsPath
-if ($LASTEXITCODE -ne 0) { throw "WiX candle.exe failed for $Label" }
+    & (Join-Path $WixBin "candle.exe") -nologo -arch $WixArch -out $WixObjPath $WxsPath
+    if ($LASTEXITCODE -ne 0) { throw "WiX candle.exe failed for $OutMsiName" }
 
-& (Join-Path $WixBin "light.exe") -nologo -sval -spdb -out $OutMsi $WixObjPath
-if ($LASTEXITCODE -ne 0) { throw "WiX light.exe failed for $Label" }
+    & (Join-Path $WixBin "light.exe") -nologo -sval -spdb -out $OutMsi $WixObjPath
+    if ($LASTEXITCODE -ne 0) { throw "WiX light.exe failed for $OutMsiName" }
 
-Write-Host "[OK] Built $OutMsi"
-Get-Item $OutMsi | Select-Object FullName, Length
+    Write-Host "[OK] Built $OutMsi"
+    Get-Item $OutMsi | Select-Object FullName, Length
+}
+
+# 1. Always package TelaX Studio Client MSI
+Build-TelaXMsi `
+    -ProductName "TelaX Studio" `
+    -UpgradeGuid "7B4C9E2A-51D4-4E8B-9A31-6C20F18E1001" `
+    -CompGuid "9D3A1F84-62C1-4B7E-8A12-3F50D29C1002" `
+    -ShortcutGuid "4E2B8C19-39A5-4F1D-9B73-8A41E30D1003" `
+    -MainExeName "telax-client.exe" `
+    -OutMsiName "telax-client-$Label.msi" `
+    -RegisterProtocol $true
+
+# 2. On windows-x64, also package zero-CLI Desktop MSI installers for TelaX Hub & TelaX Node
+if ($Label -eq "windows-x64" -and (Get-Command go -ErrorAction SilentlyContinue)) {
+    $HubDaemon = Join-Path $OutDir "telax-hub-windows-x64.exe"
+    $NodeDaemon = Join-Path $OutDir "telax-node-windows-x64.exe"
+    if (-not (Test-Path $HubDaemon)) {
+        Push-Location (Join-Path $RootDir "telax-hub")
+        $env:CGO_ENABLED = "0"; $env:GOOS = "windows"; $env:GOARCH = "amd64"
+        go build -trimpath -ldflags="-s -w" -o $HubDaemon ./cmd/telax-hub
+        Pop-Location
+    }
+    if (-not (Test-Path $NodeDaemon)) {
+        Push-Location (Join-Path $RootDir "telax-node")
+        $env:CGO_ENABLED = "0"; $env:GOOS = "windows"; $env:GOARCH = "amd64"
+        go build -trimpath -ldflags="-s -w" -o $NodeDaemon ./cmd/telax-node
+        Pop-Location
+    }
+
+    Build-TelaXMsi `
+        -ProductName "TelaX Hub" `
+        -UpgradeGuid "7B4C9E2A-51D4-4E8B-9A31-6C20F18E2001" `
+        -CompGuid "9D3A1F84-62C1-4B7E-8A12-3F50D29C2002" `
+        -ShortcutGuid "4E2B8C19-39A5-4F1D-9B73-8A41E30D2003" `
+        -MainExeName "telax-hub.exe" `
+        -OutMsiName "telax-hub-windows-x64.msi" `
+        -DaemonSrcPath $HubDaemon `
+        -DaemonDstName "telax-hub-daemon.exe" `
+        -RegisterProtocol $false
+
+    Build-TelaXMsi `
+        -ProductName "TelaX Node" `
+        -UpgradeGuid "7B4C9E2A-51D4-4E8B-9A31-6C20F18E3001" `
+        -CompGuid "9D3A1F84-62C1-4B7E-8A12-3F50D29C3002" `
+        -ShortcutGuid "4E2B8C19-39A5-4F1D-9B73-8A41E30D3003" `
+        -MainExeName "telax-node.exe" `
+        -OutMsiName "telax-node-windows-x64.msi" `
+        -DaemonSrcPath $NodeDaemon `
+        -DaemonDstName "telax-node-daemon.exe" `
+        -RegisterProtocol $false
+}
