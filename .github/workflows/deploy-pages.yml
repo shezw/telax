@@ -16,9 +16,19 @@ on:
   release:
     types: [published, edited]
   workflow_dispatch:
+    inputs:
+      sync_run_id:
+        description: "Optional CI run ID to harvest completed GUI bundles into Release before deploying Pages"
+        required: false
+        default: ""
+      release_tag:
+        description: "Target Release tag when sync_run_id is provided"
+        required: false
+        default: "v1.1.0"
 
 permissions:
-  contents: read
+  contents: write
+  actions: read
   pages: write
   id-token: write
 
@@ -36,11 +46,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Stage docs & mirror 14 latest Release installers onto /dl/
+      - name: Harvest completed CI GUI artifacts & mirror latest Release onto /dl/
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SYNC_RUN_ID: ${{ inputs.sync_run_id }}
+          REL_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
+          if [[ -n "${SYNC_RUN_ID}" ]]; then
+            mkdir -p _harvest
+            gh run download "${SYNC_RUN_ID}" -R "${GITHUB_REPOSITORY}" --pattern "telax-gui-*" --dir _harvest || true
+            FLAT_DIR="_harvest_flat"
+            mkdir -p "${FLAT_DIR}"
+            find _harvest -type f -name "telax-*" -exec cp -f {} "${FLAT_DIR}/" \;
+            if ls "${FLAT_DIR}"/telax-* >/dev/null 2>&1; then
+              gh release upload "${REL_TAG:-v1.1.0}" "${FLAT_DIR}"/telax-* -R "${GITHUB_REPOSITORY}" --clobber
+            fi
+          fi
+
           rm -rf _site
           cp -R docs _site
           rm -rf _site/dl
