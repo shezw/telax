@@ -16,46 +16,46 @@
   "use strict";
 
   const px = (name, sz = 14) => (window.pxIcon ? window.pxIcon(name, sz) : "");
+  const tic = (name, sz = 18, th = "") => (window.themeIcon ? window.themeIcon(name, sz, th) : px(name, sz));
   const $ = (id) => document.getElementById(id);
 
   const DOMAINS = [
-    { idx: "01", key: "video", zh: "视频", en: "Video", icon: "video", defaultScene: "video_swap" },
-    { idx: "02", key: "image", zh: "图像", en: "Image", icon: "image", defaultScene: "image_charsheet" },
-    { idx: "03", key: "pose3d", zh: "姿态", en: "Pose3D", icon: "pose3d", defaultScene: "image_pose_director" },
-    { idx: "04", key: "mesh3d", zh: "低模", en: "Mesh3D", icon: "mesh3d", defaultScene: "mesh_3d" },
-    { idx: "05", key: "audio", zh: "配音", en: "Voice", icon: "audio", defaultScene: "audio_tts" },
-    { idx: "06", key: "llm", zh: "LLM", en: "LLM", icon: "llm", full: "wsLlm" },
-    { idx: "07", key: "assets", zh: "资产", en: "Assets", icon: "assets", full: "wsAssets" },
-    { idx: "08", key: "batch", zh: "批处理", en: "Batch", icon: "batch", full: "wsBatch" },
-    { idx: "09", key: "review", zh: "审查", en: "Review", icon: "qa", full: "wsReview" }
+    { idx: "01", key: "video", zh: "视频", en: "Video", bZh: "视频", dZh: "视频", icon: "video", defaultScene: "video_swap" },
+    { idx: "02", key: "image", zh: "图像", en: "Image", bZh: "图像", dZh: "图像", icon: "image", defaultScene: "image_charsheet" },
+    { idx: "03", key: "pose3d", zh: "姿态", en: "Pose3D", bZh: "3D导演", dZh: "3D导演", icon: "pose3d", defaultScene: "image_pose_director" },
+    { idx: "04", key: "mesh3d", zh: "低模", en: "Mesh3D", bZh: "低模", dZh: "低模", icon: "mesh3d", defaultScene: "mesh_3d" },
+    { idx: "05", key: "audio", zh: "配音", en: "Voice", bZh: "配音", dZh: "配音", icon: "audio", defaultScene: "audio_tts" },
+    { idx: "06", key: "llm", zh: "LLM", en: "LLM", bZh: "对话", dZh: "对话", icon: "llm", full: "wsLlm" },
+    { idx: "07", key: "assets", zh: "资产", en: "Assets", bZh: "资产库", dZh: "资产", icon: "assets", full: "wsAssets" },
+    { idx: "08", key: "batch", zh: "批处理", en: "Batch", bZh: "批处理", dZh: "批处理", icon: "batch", full: "wsBatch" },
+    { idx: "09", key: "review", zh: "审查", en: "Review", bZh: "审查台", dZh: "审查", icon: "qa", full: "wsReview" }
   ];
 
   const SUB_SCENES = {
     video: [
-      { scene: "video_swap", code: "SWAP", zh: "动作换人", en: "Motion Swap", icon: "swap", cap: "tela_h3_video" },
-      { scene: "video_i2v", code: "I2V", zh: "首尾帧", en: "First/Last", icon: "i2v", cap: "tela_h3_video" },
-      { scene: "video_multiref", code: "MREF", zh: "多图参考", en: "Multi-Ref", icon: "multiref", cap: "tela_h3_video" },
-      { scene: "video_t2v", code: "T2V", zh: "文生视频", en: "Text2Vid", icon: "t2v", cap: "tela_h3_video" },
-      { scene: "video_upscale", code: "VSR", zh: "超分修复", en: "4K Upscale", icon: "upscale", cap: "tela_h3_video" },
-      { scene: "video_merge", code: "MERGE", zh: "无损拼合", en: "Fast Merge", icon: "merge", cap: "video_merge" }
+      { scene: "video_swap", code: "SWAP", zh: "动作换人", shortZh: "动作换人", en: "Motion Swap", shortEn: "Swap", icon: "swap", cap: "tela_h3_video" },
+      { scene: "video_i2v", code: "I2V", zh: "首尾帧", shortZh: "首尾帧", en: "First/Last", shortEn: "Frames", icon: "i2v", cap: "tela_h3_video" },
+      { scene: "video_multiref", code: "MREF", zh: "多图参考", shortZh: "多图", en: "Multi-Ref", shortEn: "Multi", icon: "multiref", cap: "tela_h3_video" },
+      { scene: "video_t2v", code: "T2V", zh: "文生视频", shortZh: "文生", en: "Text2Vid", shortEn: "T2V", icon: "t2v", cap: "tela_h3_video" },
+      { scene: "video_upscale", code: "VSR", zh: "超分修复", shortZh: "超分", en: "4K Upscale", shortEn: "VSR", icon: "upscale", cap: "tela_h3_video" },
+      { scene: "video_merge", code: "MERGE", zh: "无损拼合", shortZh: "拼合", en: "Fast Merge", shortEn: "Merge", icon: "merge", cap: "video_merge" }
     ],
     image: [
-      { scene: "image_charsheet", code: "SHEET", zh: "多视图设定表", en: "Ortho Sheet", icon: "charsheet", cap: "tela_h3_image" },
-      { scene: "image_t2i", code: "T2I", zh: "文生图", en: "Text2Img", icon: "image", cap: "tela_h3_image" },
-      { scene: "image_edit", code: "EDIT", zh: "局部重绘", en: "Inpaint", icon: "edit", cap: "tela_h3_image" }
+      { scene: "image_charsheet", code: "SHEET", zh: "多视图设定表", shortZh: "三视图", en: "Ortho Sheet", shortEn: "Sheet", icon: "charsheet", cap: "tela_h3_image" },
+      { scene: "image_t2i", code: "T2I", zh: "文生图", shortZh: "文生图", en: "Text2Img", shortEn: "T2I", icon: "image", cap: "tela_h3_image" },
+      { scene: "image_edit", code: "EDIT", zh: "局部重绘", shortZh: "局部修图", en: "Inpaint", shortEn: "Edit", icon: "edit", cap: "tela_h3_image" }
     ],
     pose3d: [
-      { scene: "image_pose_director", code: "POSE3D", zh: "3D 骨骼机位导演", en: "3D Skeleton Director", icon: "pose3d", cap: "tela_h3_image" }
+      { scene: "image_pose_director", code: "POSE3D", zh: "3D 骨骼机位导演", shortZh: "3D骨骼机位", en: "3D Skeleton Director", shortEn: "Pose3D", icon: "pose3d", cap: "tela_h3_image" }
     ],
     mesh3d: [
-      { scene: "mesh_3d", code: "LOWPOLY", zh: "游戏低模与贴图烘焙", en: "6K Quad Low-Poly & UV", icon: "mesh3d", cap: "mesh3d_hy3d" }
+      { scene: "mesh_3d", code: "LOWPOLY", zh: "游戏低模与贴图烘焙", shortZh: "6K低模拓扑", en: "6K Quad Low-Poly & UV", shortEn: "6K Mesh", icon: "mesh3d", cap: "mesh3d_hy3d" }
     ],
     audio: [
-      { scene: "audio_tts", code: "TTS", zh: "MOSS 语音克隆", en: "MOSS 24-NVQ Voice", icon: "audio", cap: "moss_tts" }
+      { scene: "audio_tts", code: "TTS", zh: "MOSS 语音克隆", shortZh: "MOSS配音", en: "MOSS 24-NVQ Voice", shortEn: "MOSS TTS", icon: "audio", cap: "moss_tts" }
     ]
   };
 
-  // Automated Workflow Tour Steps driving the ACTUAL TelaX Studio UI
   const TOUR_STEPS = [
     {
       id: "wf1",
@@ -63,8 +63,8 @@
       scene: "video_swap",
       zh: "① 动作换人",
       en: "1. Motion Swap",
-      promptZh: "赛博夜雨霓虹巷口，主角稳定转身拔刀，保持面部骨相与风衣反光一致，24fps 电影运镜。",
-      promptEn: "Cyber-rain neon alley, hero turns with locked facial identity & wet trenchcoat highlights, 24fps."
+      promptZh: "赛博夜雨霓虹巷口，双主体同步街舞与转身运镜，35mm 胶片景深，保留清晰发丝与风衣质感。",
+      promptEn: "Neon rain alley duet street-dance & dolly-in, 35mm shallow DOF, locked facial identity & fabric detail."
     },
     {
       id: "wf2",
@@ -106,12 +106,15 @@
 
   const UI_TEXT = {
     zh: {
-      tourLabel: "真实 UI 自动工作流:",
-      autoOn: "自动切换: ON",
-      autoOff: "自动切换: PAUSED",
+      tourLabel: "自动工作流:",
+      autoOn: "自动: ON",
+      autoOff: "自动: PAUSE",
+      skins: { e: "E 矩阵", b: "B 清透", d: "D 玻璃" },
       pairKey: "配对",
       syncKey: "刷新",
       purgeKey: "清显存",
+      bSearch: "⌘K 检索场景 / 作品 / LoRA",
+      bPurge: "释放显存",
       roles: {
         owner: "OWNER 管理员",
         director: "DIRECTOR 导演",
@@ -125,9 +128,10 @@
       autoFleetOpt: "AUTO FLEET (按能力标签 + 空闲显存自动调度)",
       lblMeshPreset: "LOWPOLY.PRESET // 一键游戏低模拓扑",
       lblPoseCam: "POSE.CAMERA // 3D 骨骼机位与动作",
-      lblPrompt: "PROMPT // 视觉与镜头描述",
-      lblFormat: "FORMAT & ENGINE // 画幅 · 档位 · 量化",
-      submitBtn: "派发渲染任务",
+      lblPrompt: "02 // 结构化提示词 & LORA",
+      lblFormat: "03 // 输出规格 & 16GB 滑窗",
+      submitBtn: "开始生成 / 派发渲染",
+      dSubmitBtn: "生成换人视频",
       railTitle: "ASSET.HISTORY · 16帧刮擦",
       railFilterPh: "过滤镜头 / 场景 / 节点...",
       llmHead: "06 // 算力池节点路由本地 LLM 导演台",
@@ -153,12 +157,15 @@
       pairModalTitle: "ONBOARD.DEVICE // 扫码 · 6位口令 · GitHub Pages 引导"
     },
     en: {
-      tourLabel: "LIVE UI WORKFLOWS:",
+      tourLabel: "WORKFLOWS:",
       autoOn: "AUTO: ON",
-      autoOff: "AUTO: PAUSED",
+      autoOff: "AUTO: PAUSE",
+      skins: { e: "E Matrix", b: "B Air", d: "D Glass" },
       pairKey: "Pair",
       syncKey: "Sync",
       purgeKey: "Purge",
+      bSearch: "⌘K Search scene / shot / LoRA",
+      bPurge: "Free VRAM",
       roles: {
         owner: "ROLE: OWNER",
         director: "ROLE: DIRECTOR",
@@ -172,9 +179,10 @@
       autoFleetOpt: "AUTO FLEET (Capability Tag + Free VRAM)",
       lblMeshPreset: "LOWPOLY.PRESET // QUAD RETOPOLOGY",
       lblPoseCam: "POSE.CAMERA // 3D RIG PRESETS",
-      lblPrompt: "PROMPT // SHOT DESCRIPTION",
-      lblFormat: "FORMAT & ENGINE // RATIO · TIER · QUANT",
+      lblPrompt: "02 // STRUCTURED PROMPT & LORA",
+      lblFormat: "03 // FORMAT & 16GB SLIDING WIN",
       submitBtn: "Dispatch Render",
+      dSubmitBtn: "Generate Video",
       railTitle: "ASSET.HISTORY · 16F SCRUB",
       railFilterPh: "Filter shot / scene / node...",
       llmHead: "06 // NODE-ROUTED LOCAL LLM DIRECTOR",
@@ -202,9 +210,14 @@
   };
 
   const TOUR_INTERVAL_MS = 5600;
+  const urlSearch = new URLSearchParams(window.location.search);
+  const savedTheme = (urlSearch.get("theme") || localStorage.getItem("telax_theme") || "e").toLowerCase();
+  const initialTheme = ["e", "b", "d"].includes(savedTheme) ? savedTheme : "e";
+  document.documentElement.dataset.theme = initialTheme;
 
   const state = {
     lang: "zh",
+    theme: initialTheme,
     autoPlay: true,
     tourIdx: 0,
     tourStartedAt: performance.now(),
@@ -219,6 +232,8 @@
     dispatchProgress: 0,
     dispatchActive: false,
     reviewFrame: 7,
+    portrait1Url: "",
+    portrait2Url: "",
     vramHistory: [34, 38, 46, 52, 49, 58, 62, 55, 64, 60, 57, 63],
     progHistory: [12, 28, 54, 78, 100, 18, 45, 82, 96, 30, 65, 88],
     viewport3d: null,
@@ -234,7 +249,6 @@
         seeding_enabled: true,
         seeding_quota_gb: 120,
         p2p_endpoint: "192.168.100.96:8790",
-        installed_packs: ["tela_h3_video", "tela_h3_image", "moss_tts"],
         chunks: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
       },
       {
@@ -248,7 +262,6 @@
         seeding_enabled: true,
         seeding_quota_gb: 400,
         p2p_endpoint: "192.168.100.42:8790",
-        installed_packs: ["tela_h3_video", "mesh3d_hy3d", "video_merge"],
         chunks: [1, 1, 1, 1, 1, 1, 2, 2, 0, 0, 1, 1]
       },
       {
@@ -262,7 +275,6 @@
         seeding_enabled: false,
         seeding_quota_gb: 80,
         p2p_endpoint: "192.168.100.18:8790",
-        installed_packs: ["llm_qwen3_director", "tela_h3_image"],
         chunks: [1, 1, 1, 2, 0, 0, 0, 1, 1, 0, 0, 0]
       }
     ],
@@ -302,7 +314,7 @@
         version: 2,
         locked_by_director: false,
         hue: 84,
-        noteZh: "第 11-14 帧左手握柄边缘有轻微残影，需局部重绘修复 [BBox 0.61,0.42]。",
+        noteZh: "第 11-14 帧左手握柄边缘轻微残影，局部重绘修复 [BBox 0.61,0.42]。",
         noteEn: "Frames 11-14 left-hand grip shimmer; inpaint retake [BBox 0.61,0.42]."
       },
       {
@@ -324,7 +336,7 @@
         version: 1,
         locked_by_director: false,
         hue: 28,
-        noteZh: "雨夜镜头推进速度偏慢，改 seed=77412 重抽。",
+        noteZh: "雨夜镜头推进偏慢，改 seed=77412 重抽。",
         noteEn: "Dolly-in pace too slow; reroll with seed=77412."
       }
     ],
@@ -347,10 +359,9 @@
 
   function toast(msg) {
     const el = $("toastBanner");
-    if (!el) return;
-    el.textContent = msg;
+    if (el) el.textContent = msg;
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => { el.textContent = ""; }, 3400);
+    toast._t = setTimeout(() => { if (el) el.textContent = ""; }, 3400);
   }
 
   function pauseAutoTourOnUserAction() {
@@ -360,9 +371,60 @@
     }
   }
 
-  // Pure-code procedural 16-frame horizontal sprite strip generator (0 <video> / external images!)
+  // Pure-code procedural studio subject portrait generator for Style B & Style D reference slots
+  function synthesizeSubjectPortrait(isFemale, isLight) {
+    const c = document.createElement("canvas");
+    c.width = 96; c.height = 96;
+    const ctx = c.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, 0, 96);
+    if (isLight) {
+      g.addColorStop(0, "#f5f8fc");
+      g.addColorStop(1, "#dde6f2");
+    } else {
+      g.addColorStop(0, "#10212e");
+      g.addColorStop(1, "#081018");
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 96, 96);
+
+    // Shoulders / streetwear jacket
+    ctx.fillStyle = isFemale ? "#273447" : "#1e293b";
+    ctx.beginPath();
+    ctx.moveTo(16, 96);
+    ctx.quadraticCurveTo(48, 56, 80, 96);
+    ctx.closePath();
+    ctx.fill();
+
+    // Collar accent
+    ctx.strokeStyle = isLight ? "#ff5520" : (isFemale ? "#10b981" : "#38bdf8");
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(38, 66); ctx.lineTo(48, 78); ctx.lineTo(58, 66);
+    ctx.stroke();
+
+    // Head & hair silhouette
+    ctx.fillStyle = isLight ? "#cbd5e1" : "#94a3b8";
+    ctx.beginPath();
+    ctx.arc(48, 39, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#111827";
+    ctx.beginPath();
+    if (isFemale) {
+      ctx.arc(48, 37, 16, Math.PI * 0.92, Math.PI * 2.08);
+      ctx.lineTo(64, 55); ctx.lineTo(59, 55); ctx.lineTo(58, 38);
+      ctx.lineTo(38, 38); ctx.lineTo(37, 55); ctx.lineTo(32, 55);
+    } else {
+      ctx.arc(48, 34, 15.5, Math.PI * 1.05, Math.PI * 1.95);
+    }
+    ctx.closePath();
+    ctx.fill();
+    return c.toDataURL();
+  }
+
   function synthesizeProceduralSprite(hue, mode, label) {
     const fw = 78, fh = 46, frames = 16;
+    const isLight = state.theme === "b";
+    const accent = isLight ? "#ff5520" : (state.theme === "d" ? "#10b981" : "#c4f82a");
     const strip = document.createElement("canvas");
     strip.width = fw * frames;
     strip.height = fh;
@@ -372,23 +434,26 @@
       const ox = f * fw;
       const p = f / (frames - 1);
       const grad = ctx.createLinearGradient(ox, 0, ox + fw, fh);
-      grad.addColorStop(0, `hsl(${hue}, 38%, 10%)`);
-      grad.addColorStop(1, `hsl(${(hue + 42) % 360}, 46%, 17%)`);
+      if (isLight) {
+        grad.addColorStop(0, `hsl(${hue}, 55%, 95%)`);
+        grad.addColorStop(1, `hsl(${(hue + 32) % 360}, 52%, 88%)`);
+      } else {
+        grad.addColorStop(0, `hsl(${hue}, 38%, 10%)`);
+        grad.addColorStop(1, `hsl(${(hue + 42) % 360}, 46%, 17%)`);
+      }
       ctx.fillStyle = grad;
       ctx.fillRect(ox, 0, fw, fh);
 
-      // Horizon & neon buildings
-      ctx.fillStyle = "rgba(8, 10, 14, 0.72)";
+      ctx.fillStyle = isLight ? "rgba(186, 204, 226, 0.65)" : "rgba(8, 10, 14, 0.72)";
       for (let b = 0; b < 5; b++) {
         const bh = 12 + ((b * 9 + Math.round(hue)) % 18);
         ctx.fillRect(ox + b * 16, fh - bh, 13, bh);
       }
 
-      // Moving procedural subject across the 16 frames
       const sx = ox + 14 + p * (fw - 28);
       const sy = fh * 0.54 + Math.sin(p * Math.PI * 2) * 5;
       if (mode === "mesh") {
-        ctx.strokeStyle = "#c4f82a";
+        ctx.strokeStyle = accent;
         ctx.lineWidth = 1.2;
         ctx.strokeRect(sx - 9, sy - 10, 18, 20);
         ctx.beginPath();
@@ -396,20 +461,19 @@
         ctx.moveTo(sx + 9, sy - 10); ctx.lineTo(sx - 9, sy + 10);
         ctx.stroke();
       } else {
-        ctx.fillStyle = `hsl(${hue}, 86%, 62%)`;
+        ctx.fillStyle = isLight ? "#1e293b" : `hsl(${hue}, 86%, 62%)`;
         ctx.beginPath();
         ctx.arc(sx, sy - 6, 4.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillRect(sx - 4, sy - 1, 8, 12);
-        ctx.strokeStyle = "#c4f82a";
+        ctx.strokeStyle = accent;
         ctx.strokeRect(sx - 9, sy - 13, 18, 26);
       }
 
-      // Frame stamp F01..F16
-      ctx.fillStyle = "#c4f82a";
+      ctx.fillStyle = accent;
       ctx.font = "700 8px monospace";
       ctx.fillText(`F${String(f + 1).padStart(2, "0")}`, ox + 3, 9);
-      ctx.fillStyle = "rgba(238,241,246,0.65)";
+      ctx.fillStyle = isLight ? "rgba(15, 23, 42, 0.68)" : "rgba(238,241,246,0.65)";
       ctx.fillText(label, ox + 3, fh - 4);
     }
 
@@ -426,18 +490,22 @@
 
   function seedInitialProceduralAssets() {
     const specs = [
-      { id: "shot_01", name: "shot01_cyber_swap_24fps.mp4", scene: "video_swap", node: "Win-RTX5060Ti", kind: "video", hue: 196, tag: "SWAP" },
-      { id: "shot_02", name: "shot02_alley_i2v_tail.mp4", scene: "video_i2v", node: "Linux-Dual4090", kind: "video", hue: 84, tag: "I2V" },
-      { id: "shot_03", name: "hero_6k_quad_2k_uv.glb", scene: "mesh_3d", node: "Linux-Dual4090", kind: "mesh", hue: 268, tag: "6K.GLB" },
-      { id: "shot_04", name: "shot04_rain_4k_vsr.mp4", scene: "video_upscale", node: "Win-RTX5060Ti", kind: "video", hue: 28, tag: "4K.VSR" },
-      { id: "shot_05", name: "char_ortho_turnaround.webp", scene: "image_charsheet", node: "MacStudio-M3", kind: "image", hue: 155, tag: "SHEET" },
-      { id: "shot_06", name: "shot06_pose3d_hero_low.mp4", scene: "image_pose_director", node: "Win-RTX5060Ti", kind: "video", hue: 320, tag: "POSE3D" }
+      { id: "shot_01", name: "shot01_cyber_swap_24fps.mp4", shortTag: "MP4 · 29.4S", badge: "MP4", scene: "video_swap", node: "Win-RTX5060Ti", kind: "video", hue: 196, tag: "SWAP" },
+      { id: "shot_02", name: "shot02_alley_i2v_tail.mp4", shortTag: "PNG · 4MP", badge: "4MP", scene: "video_i2v", node: "Linux-Dual4090", kind: "video", hue: 84, tag: "I2V" },
+      { id: "shot_03", name: "hero_6k_quad_2k_uv.glb", shortTag: "GLB · 6K", badge: "GLB", scene: "mesh_3d", node: "Linux-Dual4090", kind: "mesh", hue: 268, tag: "6K.GLB" },
+      { id: "shot_04", name: "shot04_rain_4k_vsr.mp4", shortTag: "MP4 · 14.2S", badge: "MP4", scene: "video_upscale", node: "Win-RTX5060Ti", kind: "video", hue: 28, tag: "4K.VSR" },
+      { id: "shot_05", name: "char_ortho_turnaround.webp", shortTag: "WEBP · 8MP", badge: "SHEET", scene: "image_charsheet", node: "MacStudio-M3", kind: "image", hue: 155, tag: "SHEET" },
+      { id: "shot_06", name: "shot06_pose3d_hero_low.mp4", shortTag: "MP4 · 08.6S", badge: "MP4", scene: "image_pose_director", node: "Win-RTX5060Ti", kind: "video", hue: 320, tag: "POSE3D" }
     ];
+    state.portrait1Url = synthesizeSubjectPortrait(true, state.theme === "b");
+    state.portrait2Url = synthesizeSubjectPortrait(false, state.theme === "b");
     state.assets = specs.map((s) => {
       const sp = synthesizeProceduralSprite(s.hue, s.kind, s.tag);
       return {
         id: s.id,
         name: s.name,
+        shortTag: s.shortTag,
+        badge: s.badge,
         scene: s.scene,
         executed_node_id: s.node,
         hue: s.hue,
@@ -459,9 +527,215 @@
     $("icTelQueue").innerHTML = px("batch", 11);
     $("icTelCas").innerHTML = px("disk", 11);
     $("icDryRun").innerHTML = px("terminal", 12);
-    $("icPlay").innerHTML = px("play", 12);
     $("icGrid").innerHTML = px("grid", 11);
     $("icCopy").innerHTML = px("copy", 11);
+
+    // Style B & D bespoke generated icon mounts
+    $("bGpuIconSlot").innerHTML = tic("gpu", 16, "b");
+    $("dBrandIconSlot").innerHTML = tic("spark", 19, "d");
+    $("dSparkIconSlot").innerHTML = tic("spark", 16, "d");
+    $("icPlay").innerHTML = state.theme === "b" ? tic("spark", 15, "b") : px("play", 12);
+
+    // Style B 16-LED Physical VRAM Bar + 21-Tick Ruler
+    let leds = "";
+    for (let i = 0; i < 16; i++) {
+      const cls = i < 8 ? "on-ok" : (i < 11 ? "on-warn" : "");
+      leds += `<span class="b-led-seg ${cls}"></span>`;
+    }
+    $("bLedBars").innerHTML = leds;
+
+    let ticks = `<div style="position:absolute;inset:0 auto 0 0;width:48%;background:rgba(255,85,32,0.14);pointer-events:none;"></div>`;
+    ticks += `<div style="position:absolute;top:0;bottom:0;left:48%;width:2px;background:#ff5520;pointer-events:none;"></div>`;
+    for (let i = 0; i <= 20; i++) {
+      const h = i % 5 === 0 ? 8 : 4;
+      ticks += `<span style="width:1px;height:${h}px;background:rgba(15,23,42,0.32);"></span>`;
+    }
+    $("bRulerTicks").innerHTML = ticks;
+  }
+
+  function bindHoverScrub(thumbEl, item) {
+    const frames = 16;
+    thumbEl.addEventListener("mousemove", (e) => {
+      const r = thumbEl.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(0.999, (e.clientX - r.left) / Math.max(1, r.width)));
+      const fIdx = Math.floor(ratio * frames);
+      const pct = (fIdx / (frames - 1)) * 100;
+      thumbEl.style.backgroundImage = `url('${item.scrub_data}')`;
+      thumbEl.style.backgroundSize = `${frames * 100}% 100%`;
+      thumbEl.style.backgroundPosition = `${pct}% 0`;
+    });
+    thumbEl.addEventListener("mouseleave", () => {
+      thumbEl.style.backgroundSize = "cover";
+      thumbEl.style.backgroundPosition = "center";
+      thumbEl.style.backgroundImage = `url('${item.thumb_data}')`;
+    });
+  }
+
+  // Render Style B Spatial Components (62px Vertical Switch Rail, Dual Portrait Cards, Horizontal 6-Card Contact Sheet)
+  function renderStyleBArchitecture() {
+    const isZh = state.lang === "zh";
+    const top6 = DOMAINS.slice(0, 6);
+    const bot3 = DOMAINS.slice(6, 9);
+
+    const railBtnHtml = (d, sz) => `
+      <button class="b-rail-btn ${state.domain === d.key ? "active" : ""}" type="button" data-b-dom="${d.key}">
+        ${tic(d.icon, sz, "b")}
+        <span>${isZh ? d.bZh : d.en}</span>
+      </button>
+    `;
+    $("bRailTop6").innerHTML = top6.map((d) => railBtnHtml(d, 23)).join("");
+    $("bRailBot3").innerHTML = bot3.map((d) => railBtnHtml(d, 21)).join("");
+    document.querySelectorAll("[data-b-dom]").forEach((btn) => {
+      btn.onclick = () => switchDomain(btn.dataset.bDom, "", true);
+    });
+
+    const subs = SUB_SCENES[state.domain] || [];
+    $("bSubmodeWell").innerHTML = subs.map((s) => `
+      <button class="b-sub-pill ${state.scene === s.scene ? "active" : ""}" type="button" data-b-scene="${s.scene}">
+        ${isZh ? s.shortZh : s.shortEn}
+      </button>
+    `).join("");
+    $("bSubmodeWell").querySelectorAll("[data-b-scene]").forEach((b) => {
+      b.onclick = () => {
+        pauseAutoTourOnUserAction();
+        state.scene = b.dataset.bScene;
+        renderSubNav();
+        renderStyleBArchitecture();
+        syncCreationPanels();
+      };
+    });
+
+    // Dual Subject Reference Cards & Tactile LoRA Stack inside Left Rack
+    $("bSubjectCards").innerHTML = `
+      <div class="field-box">
+        <div class="field-lbl">
+          <span>${isZh ? "01 // 多主体与动作源" : "01 // SUBJECTS & MOTION"}</span>
+          <span style="padding:0 5px;border-radius:3px;background:var(--bg-console);border:1px solid var(--border);">[2/6]</span>
+        </div>
+        <div class="grid-2">
+          <div style="padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--bg-console);">
+            <img src="${state.portrait1Url}" alt="" style="width:100%;height:56px;object-fit:cover;border-radius:3px;display:block;" />
+            <div style="font-family:var(--font-mono);font-size:9px;margin-top:3px;"><strong style="color:var(--accent);">&lt;Pic 1&gt;</strong> ${isZh ? "女主" : "Lead"}</div>
+          </div>
+          <div style="padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--bg-console);">
+            <img src="${state.portrait2Url}" alt="" style="width:100%;height:56px;object-fit:cover;border-radius:3px;display:block;" />
+            <div style="font-family:var(--font-mono);font-size:9px;margin-top:3px;"><strong style="color:var(--accent);">&lt;Pic 2&gt;</strong> ${isZh ? "搭档" : "Partner"}</div>
+          </div>
+        </div>
+        <div class="chip-row" style="margin-top:2px;">
+          <span class="chip active">● daubrez [0.80]</span>
+          <span class="chip">● kodak-2383 [0.55]</span>
+        </div>
+      </div>
+    `;
+
+    // Bottom Horizontal 6-Card Polaroid Contact-Sheet Strip
+    const six = state.assets.slice(0, 6);
+    $("bContactGrid").innerHTML = six.map((a) => `
+      <div class="b-polaroid ${state.selectedAssetId === a.id ? "active" : ""}" data-b-aid="${a.id}">
+        <div class="b-polaroid-thumb" style="background-image:url('${a.thumb_data}');"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:8.5px;font-weight:700;margin-top:3px;">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.shortTag || "MP4 · 24F"}</span>
+          ${state.selectedAssetId === a.id ? `<span style="color:var(--accent);">●</span>` : ""}
+        </div>
+      </div>
+    `).join("");
+
+    $("bContactGrid").querySelectorAll(".b-polaroid").forEach((card, idx) => {
+      const item = six[idx];
+      if (!item) return;
+      bindHoverScrub(card.querySelector(".b-polaroid-thumb"), item);
+      card.onclick = () => {
+        pauseAutoTourOnUserAction();
+        state.selectedAssetId = item.id;
+        renderStyleBArchitecture();
+      };
+    });
+  }
+
+  // Render Style D Spatial Z-Layered Floating Glass Pods (Dynamic Island, Left Glass Pod, Right Filmstrip Pod, Bottom Spotlight Dock)
+  function renderStyleDArchitecture() {
+    const isZh = state.lang === "zh";
+    // Dynamic Island Domains (01..05, 07..09) with Bespoke Generated 3D Glowing Glass Icons
+    const islandDomains = DOMAINS.filter((d) => d.key !== "llm");
+    $("dIslandNav").innerHTML = islandDomains.map((d) => `
+      <button class="d-island-tab ${state.domain === d.key ? "active" : ""}" type="button" data-d-dom="${d.key}">
+        ${tic(d.icon, 16, "d")}
+        <span>${isZh ? d.dZh : d.en}</span>
+      </button>
+    `).join("");
+    $("dIslandNav").querySelectorAll("[data-d-dom]").forEach((b) => {
+      b.onclick = () => switchDomain(b.dataset.dDom, "", true);
+    });
+
+    const subs = (SUB_SCENES[state.domain] || []).slice(0, 4);
+    $("dPodSubModes").innerHTML = subs.map((s) => `
+      <button type="button" data-d-scene="${s.scene}" style="flex:1;height:24px;padding:0 3px;white-space:nowrap;border:none;border-radius:6px;font-size:9.5px;font-weight:700;cursor:pointer;background:${state.scene === s.scene ? "#10b981" : "transparent"};color:${state.scene === s.scene ? "#021c13" : "#cbd5e1"};">
+        ${isZh ? s.shortZh : s.shortEn}
+      </button>
+    `).join("");
+    $("dPodSubModes").querySelectorAll("[data-d-scene]").forEach((b) => {
+      b.onclick = () => {
+        pauseAutoTourOnUserAction();
+        state.scene = b.dataset.dScene;
+        renderSubNav();
+        renderStyleDArchitecture();
+        syncCreationPanels();
+      };
+    });
+
+    $("dPodSubjects").innerHTML = `
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#e2e8f0;font-weight:600;">
+        <span>${isZh ? "参考角色与动作源" : "Subjects & Motion"}</span>
+        <span style="color:#94a3b8;font-size:9.5px;">2 · 1</span>
+      </div>
+      <div class="grid-2">
+        <div style="padding:5px;border-radius:9px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);display:flex;align-items:center;gap:6px;">
+          <img src="${state.portrait1Url}" alt="" style="width:28px;height:28px;border-radius:6px;object-fit:cover;" />
+          <div style="min-width:0;"><div style="font-size:9px;color:#34d399;font-weight:700;">&lt;Pic 1&gt;</div><div style="font-size:10px;color:#f1f5f9;">${isZh ? "女主" : "Lead"}</div></div>
+        </div>
+        <div style="padding:5px;border-radius:9px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);display:flex;align-items:center;gap:6px;">
+          <img src="${state.portrait2Url}" alt="" style="width:28px;height:28px;border-radius:6px;object-fit:cover;" />
+          <div style="min-width:0;"><div style="font-size:9px;color:#38bdf8;font-weight:700;">&lt;Pic 2&gt;</div><div style="font-size:10px;color:#f1f5f9;">${isZh ? "搭档" : "Co-star"}</div></div>
+        </div>
+      </div>
+      <div style="padding:6px 8px;border-radius:9px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.10);display:flex;align-items:center;gap:7px;">
+        ${tic("video", 20, "d")}
+        <div style="min-width:0;">
+          <div style="font-size:10px;color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">street_dance_29s.mp4</div>
+          <div style="font-size:9px;color:#94a3b8;">29.4s · 30fps · Pose Ready</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;">
+        <span style="padding:2px 8px;border-radius:9999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);font-size:9.5px;color:#e2e8f0;">● daubrez · 0.80</span>
+        <span style="padding:2px 8px;border-radius:9999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);font-size:9.5px;color:#e2e8f0;">● kodak-2383 · 0.55</span>
+      </div>
+    `;
+
+    // Right-Edge Floating Vertical Filmstrip Pod
+    const five = state.assets.slice(0, 5);
+    $("dFilmstripList").innerHTML = `
+      <div style="font-size:10px;color:#cbd5e1;font-weight:700;padding-bottom:2px;">≡ ${isZh ? "历史" : "Hist"}</div>
+    ` + five.map((a) => `
+      <div class="d-film-item ${state.selectedAssetId === a.id ? "active" : ""}" style="background-image:url('${a.thumb_data}');" data-d-aid="${a.id}">
+        <span class="d-film-tag">${a.badge || "MP4"}</span>
+      </div>
+    `).join("");
+
+    $("dFilmstripList").querySelectorAll(".d-film-item").forEach((el, idx) => {
+      const item = five[idx];
+      if (!item) return;
+      bindHoverScrub(el, item);
+      el.onclick = () => {
+        pauseAutoTourOnUserAction();
+        state.selectedAssetId = item.id;
+        renderStyleDArchitecture();
+      };
+    });
+
+    if ($("dSpotlightPrompt") && $("promptInput")) {
+      $("dSpotlightPrompt").value = $("promptInput").value;
+    }
   }
 
   function renderTourBar() {
@@ -475,14 +749,68 @@
     `).join("");
 
     $("tourStepsBox").querySelectorAll("[data-tidx]").forEach((btn) => {
-      btn.onclick = () => {
-        const idx = Number(btn.dataset.tidx);
-        applyTourStep(idx, true);
-      };
+      btn.onclick = () => applyTourStep(Number(btn.dataset.tidx), true);
     });
 
-    const toggleBtn = $("btnToggleAutoPlay");
-    toggleBtn.innerHTML = `${px(state.autoPlay ? "pause" : "play", 11)}<span>${state.autoPlay ? t.autoOn : t.autoOff}</span>`;
+    $("btnToggleAutoPlay").innerHTML = `${px(state.autoPlay ? "pause" : "play", 11)}<span>${state.autoPlay ? t.autoOn : t.autoOff}</span>`;
+    renderSkinSwitcher();
+  }
+
+  function renderSkinSwitcher() {
+    const box = $("skinSwitchBox");
+    if (!box) return;
+    const t = UI_TEXT[state.lang];
+    const items = [
+      { key: "e", color: "#c4f82a" },
+      { key: "b", color: "#ff5520" },
+      { key: "d", color: "#10b981" }
+    ];
+    box.innerHTML = items.map((it) => `
+      <button class="skin-btn ${state.theme === it.key ? "active" : ""}" type="button" data-skin="${it.key}">
+        <span class="skin-dot" style="background:${state.theme === it.key ? "currentColor" : it.color};"></span>
+        <span>${t.skins[it.key]}</span>
+      </button>
+    `).join("");
+    box.querySelectorAll("[data-skin]").forEach((btn) => {
+      btn.onclick = () => setTheme(btn.dataset.skin);
+    });
+  }
+
+  function setTheme(themeKey) {
+    if (!["e", "b", "d"].includes(themeKey)) return;
+    state.theme = themeKey;
+    document.documentElement.dataset.theme = themeKey;
+    try { localStorage.setItem("telax_theme", themeKey); } catch (_) {}
+
+    state.portrait1Url = synthesizeSubjectPortrait(true, state.theme === "b");
+    state.portrait2Url = synthesizeSubjectPortrait(false, state.theme === "b");
+    state.assets.forEach((a) => {
+      const tag = a.name.includes(".glb") ? "6K.GLB" : a.scene.replace(/^(video_|image_)/, "").slice(0, 6).toUpperCase();
+      const sp = synthesizeProceduralSprite(a.hue || 196, a.meta.kind, tag);
+      a.thumb_data = sp.thumbDataUrl;
+      a.scrub_data = sp.scrubDataUrl;
+    });
+
+    $("icPlay").innerHTML = state.theme === "b" ? tic("spark", 15, "b") : px("play", 12);
+    $("consoleStrip").classList.remove("b-drawer-open", "d-popover-open");
+    syncDomainLayoutVisibility();
+    renderSkinSwitcher();
+    renderStyleBArchitecture();
+    renderStyleDArchitecture();
+    renderVirtualizedList($("railVirtualViewport"), $("railVirtualSpacer"), $("railVirtualLayer"));
+    if (state.domain === "assets") {
+      renderVirtualizedList($("catVirtualViewport"), $("catVirtualSpacer"), $("catVirtualLayer"));
+    }
+    window.dispatchEvent(new CustomEvent("telax-theme-change", { detail: { theme: themeKey } }));
+    requestAnimationFrame(() => {
+      if (state.viewport3d && (state.domain === "pose3d" || state.domain === "mesh3d")) {
+        state.viewport3d.draw();
+      } else if (state.domain === "review") {
+        drawReviewFrameCanvas();
+      } else {
+        drawProcedural2DStage(performance.now() * 0.001);
+      }
+    });
   }
 
   function applyTourStep(idx, resumeAuto = false) {
@@ -493,6 +821,7 @@
     const promptTxt = state.lang === "zh" ? st.promptZh : st.promptEn;
     if (promptTxt && $("promptInput")) {
       $("promptInput").value = promptTxt;
+      if ($("dSpotlightPrompt")) $("dSpotlightPrompt").value = promptTxt;
     }
     if (st.domain === "pose3d" && state.viewport3d) {
       state.viewport3d.setCameraPreset("low_hero");
@@ -506,11 +835,15 @@
     $("lblKeyPair").textContent = t.pairKey;
     $("lblKeySync").textContent = t.syncKey;
     $("lblKeyPurge").textContent = t.purgeKey;
+    $("bSearchLabel").textContent = t.bSearch;
+    $("bBtnPair").textContent = t.pairKey;
+    $("bBtnPurge").textContent = t.bPurge;
+    $("dBtnPair").textContent = t.pairKey;
+    $("dTxtSubmit").textContent = t.dSubmitBtn;
 
     const roleSel = $("roleSelect");
-    const curRole = state.role;
     roleSel.innerHTML = Object.keys(t.roles).map((rk) =>
-      `<option value="${rk}" ${rk === curRole ? "selected" : ""}>${t.roles[rk]}</option>`
+      `<option value="${rk}" ${rk === state.role ? "selected" : ""}>${t.roles[rk]}</option>`
     ).join("");
     $("projectSelect").innerHTML = `<option value="proj_default">${t.projName}</option>`;
 
@@ -569,10 +902,7 @@
     }).join("");
 
     $("domainBar").querySelectorAll(".keycap").forEach((btn) => {
-      btn.onclick = () => {
-        pauseAutoTourOnUserAction();
-        switchDomain(btn.dataset.domain);
-      };
+      btn.onclick = () => switchDomain(btn.dataset.domain, "", true);
     });
   }
 
@@ -595,8 +925,32 @@
         pauseAutoTourOnUserAction();
         state.scene = b.dataset.scene;
         renderSubNav();
+        renderStyleBArchitecture();
+        renderStyleDArchitecture();
         syncCreationPanels();
       };
+    });
+  }
+
+  function syncDomainLayoutVisibility() {
+    const spec = DOMAINS.find((d) => d.key === state.domain) || DOMAINS[0];
+    const isCreation = !spec.full;
+    // In Style D, creationShell stays mounted underneath at z-index 0 so the full-bleed canvas keeps running behind floating glass windows!
+    if (state.theme === "d") {
+      $("creationShell").style.display = "block";
+      ["dActionPill", "dTimelinePill", "dSpotlightDock"].forEach((id) => {
+        $(id).style.visibility = isCreation ? "visible" : "hidden";
+      });
+      document.querySelector("#creationShell .col-left").style.visibility = isCreation ? "visible" : "hidden";
+    } else {
+      $("creationShell").style.display = isCreation ? "grid" : "none";
+      ["dActionPill", "dTimelinePill", "dSpotlightDock"].forEach((id) => {
+        $(id).style.visibility = "";
+      });
+      document.querySelector("#creationShell .col-left").style.visibility = "visible";
+    }
+    ["wsLlm", "wsAssets", "wsBatch", "wsReview"].forEach((id) => {
+      $(id).classList.toggle("active", spec.full === id);
     });
   }
 
@@ -611,14 +965,11 @@
     }
     renderTopDomains();
     renderSubNav();
+    renderStyleBArchitecture();
+    renderStyleDArchitecture();
+    syncDomainLayoutVisibility();
 
-    const isCreation = !spec.full;
-    $("creationShell").style.display = isCreation ? "grid" : "none";
-    ["wsLlm", "wsAssets", "wsBatch", "wsReview"].forEach((id) => {
-      $(id).classList.toggle("active", spec.full === id);
-    });
-
-    if (isCreation) {
+    if (!spec.full) {
       syncCreationPanels();
     } else if (spec.key === "llm") {
       renderLlmWorkspace();
@@ -673,308 +1024,304 @@
     $("liveCliPre").textContent = cmd;
   }
 
-  // Pure-Code 2D Stage Synthesizer for Video (SWAP/I2V/VSR/MERGE), Image (SHEET/T2I/EDIT), and Voice (TTS)
+  function stagePalette() {
+    if (state.theme === "b") {
+      return {
+        isLight: true,
+        bg0: "#f7fbff",
+        bg2: "#dce7f5",
+        accent: "#ff5520",
+        cyan: "#0284c7",
+        ink: "#0f172a",
+        dim: "#475569",
+        cardBg: "rgba(255, 255, 255, 0.90)",
+        cardBorder: "rgba(15, 23, 42, 0.14)",
+        hudBg: "rgba(255, 255, 255, 0.88)",
+        building: "rgba(196, 211, 229, 0.72)",
+        coat: "#1e293b"
+      };
+    }
+    if (state.theme === "d") {
+      return {
+        isLight: false,
+        bg0: "#050b12",
+        bg2: "#03070b",
+        accent: "#10b981",
+        cyan: "#38bdf8",
+        ink: "#f1f5f9",
+        dim: "#94a3b8",
+        cardBg: "rgba(14, 25, 38, 0.76)",
+        cardBorder: "rgba(148, 163, 184, 0.22)",
+        hudBg: "rgba(8, 15, 24, 0.76)",
+        building: "rgba(9, 17, 26, 0.82)",
+        coat: "#122636"
+      };
+    }
+    return {
+      isLight: false,
+      bg0: "#06070a",
+      bg2: "#06080c",
+      accent: "#c4f82a",
+      cyan: "#38bdf8",
+      ink: "#eef1f6",
+      dim: "#929ab0",
+      cardBg: "rgba(18, 22, 30, 0.84)",
+      cardBorder: "#262b36",
+      hudBg: "rgba(8, 9, 11, 0.80)",
+      building: "rgba(7, 9, 13, 0.82)",
+      coat: "#141d2b"
+    };
+  }
+
   function drawProcedural2DStage(tSec) {
     const canvas = $("stageProcCanvas");
     if (!canvas || canvas.style.display === "none" || !canvas.parentElement) return;
     const rect = canvas.parentElement.getBoundingClientRect();
-    const w = Math.max(260, Math.floor(rect.width - 14));
-    const h = Math.max(190, Math.floor(rect.height - 14));
+    const isFullBleedD = state.theme === "d";
+    const padX = isFullBleedD ? 0 : (state.theme === "b" ? 16 : 14);
+    const padY = isFullBleedD ? 0 : (state.theme === "b" ? 50 : 14);
+    const w = Math.max(260, Math.floor(rect.width - padX));
+    const h = Math.max(170, Math.floor(rect.height - padY));
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
     }
+    const pal = stagePalette();
     const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#06070a";
+    ctx.fillStyle = pal.bg0;
     ctx.fillRect(0, 0, w, h);
 
     const selAsset = state.assets.find((a) => a.id === state.selectedAssetId) || state.assets[0];
     const hue = selAsset ? selAsset.hue : 196;
 
     if (state.domain === "audio") {
-      // Pure-code MOSS 24-NVQ Neural Voice Cloning Waveform & Spectrogram
-      ctx.fillStyle = "#c4f82a";
+      const topY = isFullBleedD ? 68 : 18;
+      ctx.fillStyle = pal.accent;
       ctx.font = "700 10.5px monospace";
-      ctx.fillText("MOSS-TTS 24-NVQ // ZERO-SHOT VOICE CLONE SYNTHESIZER (24kHz PCM)", 12, 18);
+      ctx.fillText("MOSS-TTS 24-NVQ // ZERO-SHOT VOICE CLONE SYNTHESIZER (24kHz PCM)", isFullBleedD ? 270 : 12, topY);
 
-      const bars = 40;
-      const bw = Math.max(4, Math.floor((w - 32) / bars) - 2);
+      const xStart = isFullBleedD ? 270 : 16;
+      const availW = isFullBleedD ? (w - 376) : (w - 32);
+      const bars = 36;
+      const bw = Math.max(4, Math.floor(availW / bars) - 2);
       for (let i = 0; i < bars; i++) {
-        const amp = (0.25 + 0.72 * Math.abs(Math.sin(tSec * 3.8 + i * 0.42) * Math.cos(tSec * 1.6 - i * 0.19)));
-        const bh = Math.round(amp * (h * 0.48));
-        const x = 16 + i * (bw + 2);
-        const y = Math.round(h * 0.56 - bh / 2);
-        ctx.fillStyle = i % 3 === 0 ? "#38bdf8" : "#c4f82a";
+        const amp = 0.25 + 0.72 * Math.abs(Math.sin(tSec * 3.8 + i * 0.42) * Math.cos(tSec * 1.6 - i * 0.19));
+        const bh = Math.round(amp * (h * 0.40));
+        const x = xStart + i * (bw + 2);
+        const y = Math.round(h * 0.48 - bh / 2);
+        ctx.fillStyle = i % 3 === 0 ? pal.cyan : pal.accent;
         ctx.fillRect(x, y, bw, bh);
       }
-      ctx.strokeStyle = "rgba(56,189,248,0.4)";
-      ctx.strokeRect(12, h - 34, w - 24, 22);
-      ctx.fillStyle = "#929ab0";
-      ctx.font = "10px monospace";
-      ctx.fillText("PHONEME_ALIGN: [zh-CN] 赛博夜雨 · 情感权重 0.86 · LATENCY 140ms · 0 AUDIO FILES", 18, h - 19);
       return;
     }
 
     if (state.scene === "image_charsheet") {
-      // Pure-code Front / Side / Back Character Ortho Turnaround Sheet
-      ctx.fillStyle = "#c4f82a";
-      ctx.font = "700 10.5px monospace";
-      ctx.fillText("CHARACTER ORTHO SHEET // FRONT · SIDE · BACK (LOCKED PROPORTION)", 12, 18);
-
+      const ox = isFullBleedD ? 262 : 12;
+      const oy = isFullBleedD ? 68 : 28;
+      const availW = isFullBleedD ? (w - 364) : (w - 24);
+      const ch = isFullBleedD ? (h - 200) : (h - 42);
+      const cw = Math.floor((availW - 20) / 3);
       const cols = ["FRONT 0deg", "SIDE 90deg", "BACK 180deg"];
-      const pad = 12;
-      const cw = Math.floor((w - pad * 4) / 3);
-      const ch = h - 42;
 
-      // Alignment reference lines across all 3 views
-      [0.24, 0.48, 0.76, 0.92].forEach((ry) => {
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        ctx.moveTo(pad, 28 + ch * ry);
-        ctx.lineTo(w - pad, 28 + ch * ry);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      });
+      if (!isFullBleedD) {
+        ctx.fillStyle = pal.accent;
+        ctx.font = "700 10.5px monospace";
+        ctx.fillText("CHARACTER ORTHO SHEET // FRONT · SIDE · BACK", 12, 18);
+      }
 
       cols.forEach((lbl, idx) => {
-        const x = pad + idx * (cw + pad);
-        const y = 28;
-        ctx.fillStyle = "rgba(18, 22, 30, 0.84)";
-        ctx.fillRect(x, y, cw, ch);
-        ctx.strokeStyle = idx === 0 ? "#c4f82a" : "#262b36";
-        ctx.strokeRect(x, y, cw, ch);
+        const x = ox + idx * (cw + 10);
+        ctx.fillStyle = pal.cardBg;
+        ctx.fillRect(x, oy, cw, ch);
+        ctx.strokeStyle = idx === 0 ? pal.accent : pal.cardBorder;
+        ctx.strokeRect(x, oy, cw, ch);
 
         const cx = x + cw / 2;
-        const headY = y + ch * 0.24;
-        ctx.fillStyle = idx === 2 ? "#334155" : "#38bdf8";
+        const headY = oy + ch * 0.24;
+        ctx.fillStyle = idx === 2 ? "#64748b" : pal.cyan;
         ctx.beginPath();
-        ctx.arc(cx, headY, Math.min(16, cw * 0.14), 0, Math.PI * 2);
+        ctx.arc(cx, headY, Math.min(15, cw * 0.14), 0, Math.PI * 2);
         ctx.fill();
 
-        // Torso & tactical jacket silhouette
         const tw = idx === 1 ? cw * 0.22 : cw * 0.36;
-        ctx.fillStyle = idx === 2 ? "#1e293b" : "#c4f82a";
-        ctx.fillRect(cx - tw / 2, y + ch * 0.34, tw, ch * 0.30);
-        ctx.fillStyle = "#94a3b8";
-        ctx.fillRect(cx - tw * 0.4, y + ch * 0.65, tw * 0.32, ch * 0.25);
-        ctx.fillRect(cx + tw * 0.08, y + ch * 0.65, tw * 0.32, ch * 0.25);
+        ctx.fillStyle = idx === 2 ? "#334155" : pal.accent;
+        ctx.fillRect(cx - tw / 2, oy + ch * 0.34, tw, ch * 0.30);
+        ctx.fillStyle = pal.isLight ? "#475569" : "#94a3b8";
+        ctx.fillRect(cx - tw * 0.4, oy + ch * 0.65, tw * 0.32, ch * 0.25);
+        ctx.fillRect(cx + tw * 0.08, oy + ch * 0.65, tw * 0.32, ch * 0.25);
 
-        ctx.fillStyle = "#eef1f6";
+        ctx.fillStyle = pal.ink;
         ctx.font = "700 9.5px monospace";
-        ctx.fillText(lbl, x + 6, y + 14);
+        ctx.fillText(lbl, x + 6, oy + 14);
       });
       return;
     }
 
-    // Default Procedural Cinema Viewport (SWAP / I2V / VSR / MERGE / T2I / EDIT)
+    // Default Procedural Cinema Viewport (Full-bleed behind glass pods in Style D!)
     const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, `hsl(${hue}, 42%, 9%)`);
-    sky.addColorStop(0.65, `hsl(${(hue + 28) % 360}, 48%, 15%)`);
-    sky.addColorStop(1, "#06080c");
+    if (pal.isLight) {
+      sky.addColorStop(0, "#f8fbff");
+      sky.addColorStop(0.65, "#e6f0fa");
+      sky.addColorStop(1, "#d8e6f5");
+    } else if (isFullBleedD) {
+      sky.addColorStop(0, "#07141e");
+      sky.addColorStop(0.55, "#0d222e");
+      sky.addColorStop(1, "#04080d");
+    } else {
+      sky.addColorStop(0, `hsl(${hue}, 42%, 9%)`);
+      sky.addColorStop(0.65, `hsl(${(hue + 28) % 360}, 48%, 15%)`);
+      sky.addColorStop(1, pal.bg2);
+    }
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
-    // Animated cyber skyline & neon rain streaks
-    const scroll = (tSec * 22) % 48;
-    ctx.fillStyle = "rgba(7, 9, 13, 0.82)";
-    for (let i = -1; i < 12; i++) {
-      const bx = i * 48 - scroll;
-      const bh = 42 + ((i * 23 + 17) % 64);
-      ctx.fillRect(bx, h * 0.72 - bh, 38, bh + h * 0.28);
-      ctx.fillStyle = i % 2 === 0 ? "rgba(56,189,248,0.28)" : "rgba(196,248,42,0.24)";
-      ctx.fillRect(bx + 6, h * 0.72 - bh + 8, 10, 3);
-      ctx.fillStyle = "rgba(7, 9, 13, 0.82)";
+    const scroll = (tSec * 22) % 52;
+    for (let i = -1; i < 22; i++) {
+      const bx = i * 52 - scroll;
+      const bh = 46 + ((i * 29 + 17) % 86);
+      ctx.fillStyle = pal.building;
+      ctx.fillRect(bx, h * 0.72 - bh, 42, bh + h * 0.28);
+      ctx.fillStyle = i % 2 === 0
+        ? (pal.isLight ? "rgba(2,132,199,0.30)" : "rgba(56,189,248,0.32)")
+        : (pal.isLight ? "rgba(255,85,32,0.30)" : "rgba(16,185,129,0.28)");
+      ctx.fillRect(bx + 7, h * 0.72 - bh + 9, 12, 3);
     }
 
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.28)";
+    ctx.strokeStyle = pal.isLight ? "rgba(2, 132, 199, 0.20)" : "rgba(56, 189, 248, 0.25)";
     ctx.lineWidth = 1;
-    for (let r = 0; r < 28; r++) {
-      const rx = ((r * 47 + tSec * 140) % (w + 30)) - 15;
-      const ry = ((r * 31 + tSec * 260) % h);
-      ctx.beginPath();
-      ctx.moveTo(rx, ry);
-      ctx.lineTo(rx - 6, ry + 14);
-      ctx.stroke();
+    for (let r = 0; r < 34; r++) {
+      const rx = ((r * 53 + tSec * 140) % (w + 30)) - 15;
+      const ry = ((r * 37 + tSec * 260) % h);
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 6, ry + 14); ctx.stroke();
     }
 
-    // Articulated Cyber-Noir Hero Character + Motion-Swap Tracking Rig
+    // Center focal duet/hero action (shifted into open center window in Style D!)
     const phase = tSec * 2.4;
-    const cx = w * 0.54 + Math.sin(tSec * 1.1) * (w * 0.09);
-    const cy = h * 0.54;
+    const cx = (isFullBleedD ? w * 0.56 : w * 0.54) + Math.sin(tSec * 1.1) * (w * 0.06);
+    const cy = isFullBleedD ? h * 0.46 : h * 0.54;
     const stride = Math.sin(phase) * 16;
 
-    // Wet street neon reflection puddle under character
-    const refl = ctx.createRadialGradient(cx, cy + 56, 4, cx, cy + 56, 56);
-    refl.addColorStop(0, "rgba(56, 189, 248, 0.34)");
-    refl.addColorStop(0.55, "rgba(196, 248, 42, 0.14)");
-    refl.addColorStop(1, "rgba(6, 8, 12, 0)");
-    ctx.fillStyle = refl;
-    ctx.fillRect(cx - 64, cy + 44, 128, 26);
-
-    // Volumetric cyan rim backlight beam
-    const beam = ctx.createLinearGradient(cx - 50, cy - 80, cx + 40, cy + 50);
-    beam.addColorStop(0, "rgba(56, 189, 248, 0.14)");
+    const beam = ctx.createLinearGradient(cx - 60, 0, cx + 60, h);
+    beam.addColorStop(0, pal.isLight ? "rgba(255, 255, 255, 0.62)" : "rgba(16, 185, 129, 0.16)");
     beam.addColorStop(1, "rgba(56, 189, 248, 0)");
     ctx.fillStyle = beam;
     ctx.beginPath();
-    ctx.moveTo(cx - 68, 28);
-    ctx.lineTo(cx + 28, 28);
-    ctx.lineTo(cx + 76, h - 24);
-    ctx.lineTo(cx - 32, h - 24);
+    ctx.moveTo(cx - 80, 0); ctx.lineTo(cx + 36, 0);
+    ctx.lineTo(cx + 96, h); ctx.lineTo(cx - 42, h);
     ctx.closePath();
     ctx.fill();
 
-    // Tactical armored trenchcoat & limbs (shaded polygon)
-    ctx.fillStyle = "#141d2b";
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 1.4;
+    // Primary Lead Character
+    ctx.fillStyle = pal.coat;
+    ctx.strokeStyle = pal.cyan;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(cx - 17, cy - 24);
-    ctx.lineTo(cx + 17, cy - 24);
+    ctx.moveTo(cx - 18, cy - 24);
+    ctx.lineTo(cx + 18, cy - 24);
     ctx.lineTo(cx + 30 - stride * 0.45, cy + 32);
     ctx.lineTo(cx - 32 - stride * 0.55, cy + 34);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Cyber-blade / prop light streak in right hand
-    ctx.strokeStyle = "#c4f82a";
+    ctx.strokeStyle = pal.accent;
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     ctx.moveTo(cx + 22, cy - 10 - stride * 0.25);
     ctx.lineTo(cx + 58, cy - 30 - stride * 0.35);
     ctx.stroke();
 
-    // Legs & boots
-    ctx.strokeStyle = "#94a3b8";
+    ctx.strokeStyle = pal.isLight ? "#334155" : "#94a3b8";
     ctx.lineWidth = 4.5;
     ctx.beginPath();
     ctx.moveTo(cx - 7, cy + 16); ctx.lineTo(cx - 14 + stride * 0.6, cy + 50);
     ctx.moveTo(cx + 7, cy + 16); ctx.lineTo(cx + 14 - stride * 0.6, cy + 50);
     ctx.stroke();
 
-    // Hooded head + glowing cyan visor
     ctx.fillStyle = "#1e293b";
-    ctx.beginPath();
-    ctx.arc(cx, cy - 37, 11.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    ctx.fillStyle = "#c4f82a";
+    ctx.beginPath(); ctx.arc(cx, cy - 37, 11.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = pal.cyan; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = pal.accent;
     ctx.fillRect(cx - 2, cy - 39, 10, 3);
 
-    // Pose-guided keypoint nodes overlay
     const kpts = [
       [cx, cy - 37], [cx, cy - 20], [cx - 18, cy - 6 + stride * 0.3],
       [cx + 22, cy - 10 - stride * 0.25], [cx - 14 + stride * 0.6, cy + 50], [cx + 14 - stride * 0.6, cy + 50]
     ];
-    ctx.fillStyle = "#c4f82a";
+    ctx.fillStyle = pal.accent;
     kpts.forEach(([kx, ky]) => ctx.fillRect(Math.round(kx - 2), Math.round(ky - 2), 4, 4));
+    ctx.strokeStyle = pal.accent;
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(cx - 38, cy - 54, 78, 110);
 
-    // Source Motion Reference Mini-PIP in top-left of viewport
-    if (state.scene === "video_swap" || state.scene === "video_i2v" || state.scene === "video_multiref") {
-      const pw = 98, ph = 64, px0 = 12, py0 = 36;
-      ctx.fillStyle = "rgba(9, 12, 17, 0.9)";
-      ctx.fillRect(px0, py0, pw, ph);
-      ctx.strokeStyle = "#262b36";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(px0, py0, pw, ph);
-      ctx.fillStyle = "#929ab0";
-      ctx.font = "700 8.5px monospace";
-      ctx.fillText(state.scene === "video_i2v" ? "REF.KEYFRAMES" : "SRC.POSE_REF", px0 + 5, py0 + 11);
-      const rcx = px0 + pw * 0.5, rcy = py0 + 38;
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(rcx, rcy - 13, 4, 0, Math.PI * 2);
-      ctx.moveTo(rcx, rcy - 9); ctx.lineTo(rcx, rcy + 7);
-      ctx.moveTo(rcx - 10, rcy - 3); ctx.lineTo(rcx + 12, rcy - 6);
-      ctx.moveTo(rcx, rcy + 7); ctx.lineTo(rcx - 7 + stride * 0.25, rcy + 19);
-      ctx.moveTo(rcx, rcy + 7); ctx.lineTo(rcx + 7 - stride * 0.25, rcy + 19);
-      ctx.stroke();
-    }
-
-    // Scene-specific procedural overlay
-    if (state.scene === "video_upscale") {
-      const splitX = Math.round(w * (0.5 + 0.32 * Math.sin(tSec * 1.4)));
-      ctx.fillStyle = "rgba(8, 9, 11, 0.36)";
-      ctx.fillRect(0, 0, splitX, h);
-      ctx.strokeStyle = "#c4f82a";
-      ctx.beginPath(); ctx.moveTo(splitX, 0); ctx.lineTo(splitX, h); ctx.stroke();
-      ctx.fillStyle = "#c4f82a";
-      ctx.font = "700 10px monospace";
-      ctx.fillText("540P RAW", Math.max(8, splitX - 64), 36);
-      ctx.fillText("4K VSR RESTORED", splitX + 8, 36);
-    } else if (state.scene === "image_edit") {
-      ctx.strokeStyle = "#c4f82a";
-      ctx.setLineDash([4, 3]);
-      ctx.strokeRect(cx - 34, cy - 52, 68, 56);
-      ctx.setLineDash([]);
-      ctx.fillStyle = "rgba(196, 248, 42, 0.16)";
-      ctx.fillRect(cx - 34, cy - 52, 68, 56);
-    } else {
-      ctx.strokeStyle = "rgba(196, 248, 42, 0.72)";
-      ctx.lineWidth = 1.1;
-      ctx.strokeRect(cx - 38, cy - 54, 76, 110);
-    }
-
-    // Top & bottom cinema HUD
-    const frameNum = (Math.floor(tSec * 24) % 120);
+    const frameNum = Math.floor(tSec * 24) % 120;
     const tc = `00:00:0${Math.floor(frameNum / 24)}:${String(frameNum % 24).padStart(2, "0")}`;
-    ctx.fillStyle = "rgba(8, 9, 11, 0.78)";
-    ctx.fillRect(8, 8, w - 16, 22);
-    ctx.fillStyle = "#c4f82a";
-    ctx.font = "700 10px monospace";
-    ctx.fillText(`PROCEDURAL.STAGE // ${state.scene.toUpperCase()} · NODE: Win-RTX5060Ti`, 14, 22);
-    ctx.fillStyle = "#38bdf8";
-    ctx.fillText(`TC ${tc} @ 24FPS`, Math.max(14, w - 134), 22);
+    if ($("bRulerTimecode")) $("bRulerTimecode").textContent = `${tc} / 00:00:05:00`;
+    if ($("dTimecodeTxt")) $("dTimecodeTxt").textContent = `${tc} / 00:00:05:00`;
+    if ($("dTimelineFill")) $("dTimelineFill").style.width = `${Math.round((frameNum / 120) * 100)}%`;
 
-    // Progress scrub bar at bottom
-    ctx.fillStyle = "rgba(8, 9, 11, 0.82)";
-    ctx.fillRect(8, h - 22, w - 16, 14);
-    const pct = state.dispatchActive ? state.dispatchProgress : ((frameNum / 120) * 100);
-    ctx.fillStyle = "#c4f82a";
-    ctx.fillRect(10, h - 18, Math.round(((w - 20) * pct) / 100), 6);
+    // Style E HUD bars (Style B uses its own optical topbar + tick ruler; Style D uses Dynamic Island + Floating Timeline Pill!)
+    if (state.theme === "e") {
+      ctx.fillStyle = pal.hudBg;
+      ctx.fillRect(8, 8, w - 16, 22);
+      ctx.strokeStyle = pal.cardBorder;
+      ctx.strokeRect(8, 8, w - 16, 22);
+      ctx.fillStyle = pal.accent;
+      ctx.font = "700 10px monospace";
+      ctx.fillText(`PROCEDURAL.STAGE // ${state.scene.toUpperCase()} · NODE: Win-RTX5060Ti`, 14, 22);
+      ctx.fillStyle = pal.cyan;
+      ctx.fillText(`TC ${tc} @ 24FPS`, Math.max(14, w - 134), 22);
+
+      ctx.fillStyle = pal.hudBg;
+      ctx.fillRect(8, h - 22, w - 16, 14);
+      const pct = state.dispatchActive ? state.dispatchProgress : ((frameNum / 120) * 100);
+      ctx.fillStyle = pal.accent;
+      ctx.fillRect(10, h - 18, Math.round(((w - 20) * pct) / 100), 6);
+    }
   }
 
-  // Frame-accurate procedural canvas inside Domain 09 (ABCD Review) — 0 <video> files!
   function drawReviewFrameCanvas() {
     const canvas = $("reviewProcCanvas");
     if (!canvas || !canvas.parentElement) return;
     const it = state.reviewItems.find((x) => x.id === state.selectedReviewId) || state.reviewItems[0];
-    const w = 360, h = 216;
+    const w = 340, h = 204;
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
     }
+    const pal = stagePalette();
     const ctx = canvas.getContext("2d");
     const f = ((state.reviewFrame % 24) + 24) % 24;
     const p = f / 23;
 
     const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, `hsl(${it.hue}, 42%, 11%)`);
-    grad.addColorStop(1, `hsl(${(it.hue + 38) % 360}, 46%, 18%)`);
+    if (pal.isLight) {
+      grad.addColorStop(0, "#f8fbff");
+      grad.addColorStop(1, "#e2ecf8");
+    } else {
+      grad.addColorStop(0, `hsl(${it.hue}, 42%, 11%)`);
+      grad.addColorStop(1, `hsl(${(it.hue + 38) % 360}, 46%, 18%)`);
+    }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    const sx = 70 + p * (w - 140);
+    const sx = 64 + p * (w - 128);
     const sy = h * 0.56 + Math.sin(p * Math.PI * 2) * 10;
-    ctx.fillStyle = "#eef1f6";
-    ctx.beginPath(); ctx.arc(sx, sy - 28, 10, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = `hsl(${it.hue}, 82%, 58%)`;
-    ctx.fillRect(sx - 14, sy - 16, 28, 44);
+    ctx.fillStyle = pal.isLight ? "#1e293b" : "#eef1f6";
+    ctx.beginPath(); ctx.arc(sx, sy - 26, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = pal.isLight ? pal.cyan : `hsl(${it.hue}, 82%, 58%)`;
+    ctx.fillRect(sx - 13, sy - 15, 26, 42);
 
-    // Spatial retake BBox annotation
-    ctx.strokeStyle = it.locked_by_director ? "#c4f82a" : "#f59e0b";
+    ctx.strokeStyle = it.locked_by_director ? pal.accent : "#f59e0b";
     ctx.lineWidth = 1.6;
-    ctx.strokeRect(sx - 24, sy - 42, 48, 78);
+    ctx.strokeRect(sx - 22, sy - 40, 44, 74);
 
-    ctx.fillStyle = "rgba(8, 9, 11, 0.84)";
+    ctx.fillStyle = pal.hudBg;
     ctx.fillRect(8, 8, w - 16, 22);
-    ctx.fillStyle = "#c4f82a";
-    ctx.font = "700 10.5px monospace";
+    ctx.strokeStyle = pal.cardBorder;
+    ctx.strokeRect(8, 8, w - 16, 22);
+    ctx.fillStyle = pal.accent;
+    ctx.font = "700 10px monospace";
     ctx.fillText(`${it.shot_id} · [${it.grade}] ${it.locked_by_director ? "A_LOCKED" : "OPEN"} · FRAME ${String(f + 1).padStart(2, "0")}/24`, 14, 23);
   }
 
@@ -1039,31 +1386,10 @@
       const item = items[Number(row.dataset.idx)];
       if (!item) return;
       const thumb = row.querySelector(".scrub-thumb");
-      const bar = row.querySelector(".scrub-bar");
-      const frames = 16;
-
-      thumb.addEventListener("mousemove", (e) => {
-        const r = thumb.getBoundingClientRect();
-        const ratio = Math.max(0, Math.min(0.999, (e.clientX - r.left) / Math.max(1, r.width)));
-        const fIdx = Math.floor(ratio * frames);
-        const pct = (fIdx / (frames - 1)) * 100;
-        thumb.style.backgroundImage = `url('${item.scrub_data}')`;
-        thumb.style.backgroundSize = `${frames * 100}% 100%`;
-        thumb.style.backgroundPosition = `${pct}% 0`;
-        bar.style.width = `${Math.round(ratio * 100)}%`;
-      });
-      thumb.addEventListener("mouseleave", () => {
-        bar.style.width = "0%";
-        thumb.style.backgroundSize = "cover";
-        thumb.style.backgroundPosition = "center";
-        thumb.style.backgroundImage = `url('${item.thumb_data}')`;
-      });
-
+      bindHoverScrub(thumb, item);
       row.onclick = () => {
         pauseAutoTourOnUserAction();
-        if (!String(item.id).startsWith("virt_")) {
-          state.selectedAssetId = item.id;
-        }
+        if (!String(item.id).startsWith("virt_")) state.selectedAssetId = item.id;
         if (state.domain === "assets") {
           switchDomain(item.meta.kind === "mesh" ? "mesh3d" : "video", item.scene);
         } else {
@@ -1082,7 +1408,7 @@
     });
     const seeders = state.nodes.filter((n) => n.seeding_enabled).length;
 
-    $("txtFleet").textContent = `3 GPU`;
+    $("txtFleet").textContent = "3 GPU";
     $("txtP2P").textContent = `${seeders} SEED`;
     $("txtQueue").textContent = state.dispatchActive ? `RUN ${state.dispatchProgress}%` : "READY";
 
@@ -1120,10 +1446,10 @@
     $("fleetAdminList").innerHTML = `
       <div class="field-box" style="margin-bottom:8px;border-color:var(--cyan);">
         <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--cyan);font-weight:800;">
-          HUB TRACKER // 0-BYTE MODEL STORAGE (16MiB HTTP 206 P2P SWARM)
+          HUB TRACKER // 0-BYTE MODEL STORAGE (16MiB P2P SWARM)
         </div>
         <div style="font-size:11px;color:var(--text-dim);">
-          ${isZh ? "主机不存大体积权重；任意子设备开启共享做种后，其他算力节点并发拉取 16MiB 分块并经 BLAKE3 校验入库。" : "Hub stores 0 bytes of weights; nodes pull 16MiB chunks directly from peer GPU machines over LAN."}
+          ${isZh ? "主机不存大体积权重；任意子设备开启共享做种后，其他算力节点并发拉取 16MiB 分块入库。" : "Hub stores 0 bytes of weights; nodes pull 16MiB chunks directly from peer GPU machines."}
         </div>
       </div>
     ` + state.nodes.map((n) => `
@@ -1136,7 +1462,7 @@
           P2P: ${n.seeding_enabled ? (isZh ? "做种中 (" + n.seeding_quota_gb + "GB)" : "SEEDING (" + n.seeding_quota_gb + "GB)") : (isZh ? "仅拉取" : "LEECHER")} · ${n.p2p_endpoint}
         </div>
         <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin:2px 0;">
-          ${n.chunks.map((c) => `<span style="height:7px;background:${c === 1 ? "var(--accent)" : (c === 2 ? "var(--cyan)" : "#1e2430")};"></span>`).join("")}
+          ${n.chunks.map((c) => `<span style="height:7px;border-radius:1px;background:${c === 1 ? "var(--accent)" : (c === 2 ? "var(--cyan)" : "var(--border)")};"></span>`).join("")}
         </div>
         <div style="display:flex;gap:5px;">
           <button class="btn" type="button" data-seed-node="${n.id}" style="height:22px;font-size:10px;">
@@ -1160,7 +1486,6 @@
   }
 
   function renderBatchRuns() {
-    const b = state.batches[0];
     $("batchCountBadge").textContent = `${state.batches.length} RUNS`;
     $("batchRunsList").innerHTML = state.batches.map((run) => `
       <div class="field-box" style="margin-bottom:8px;font-family:var(--font-mono);">
@@ -1175,8 +1500,8 @@
               <span style="color:var(--text);">${s.shot}</span>
               <span style="color:var(--cyan);">${s.gpu} · ${s.pct}%</span>
             </div>
-            <div style="height:5px;background:#151922;margin-top:2px;">
-              <div style="height:100%;width:${s.pct}%;background:${s.pct >= 100 ? "var(--accent)" : "var(--cyan)"};"></div>
+            <div style="height:5px;background:var(--border);border-radius:2px;margin-top:2px;">
+              <div style="height:100%;width:${s.pct}%;border-radius:2px;background:${s.pct >= 100 ? "var(--accent)" : "var(--cyan)"};"></div>
             </div>
           </div>
         `).join("")}
@@ -1185,7 +1510,7 @@
   }
 
   function buildReviewMarkdown() {
-    const lines = [`# TelaX Studio ABCD Review Export (EP01 · Round 2)`];
+    const lines = ["# TelaX Studio ABCD Review Export (EP01 · Round 2)"];
     state.reviewItems.forEach((it) => {
       const note = state.lang === "zh" ? it.noteZh : it.noteEn;
       lines.push(`- **${it.shot_id}** [${it.grade}] v${it.version}${it.locked_by_director ? " (DIRECTOR A_LOCKED)" : ""}: ${note}`);
@@ -1230,8 +1555,8 @@
     if (!cur) return;
     if (cur.locked_by_director && state.role !== "owner" && state.role !== "director") {
       toast(state.lang === "zh"
-        ? `[403 FORBIDDEN] ${cur.shot_id} 已被导演定稿锁定 (A_LOCKED)，当前角色 (${state.role.toUpperCase()}) 不可覆盖`
-        : `[403 FORBIDDEN] ${cur.shot_id} is DIRECTOR A_LOCKED; role ${state.role.toUpperCase()} cannot overwrite`);
+        ? `[403 FORBIDDEN] ${cur.shot_id} 已被导演定稿锁定 (A_LOCKED)`
+        : `[403 FORBIDDEN] ${cur.shot_id} is DIRECTOR A_LOCKED`);
       return;
     }
     if (explicitGrade) cur.grade = explicitGrade;
@@ -1243,20 +1568,19 @@
     cur.version += 1;
     renderTopDomains();
     renderReviewWorkspace();
-    toast(`${cur.shot_id} -> [${cur.grade}] v${cur.version}`);
   }
 
   function triggerSimulatedJobDispatch() {
     pauseAutoTourOnUserAction();
     if (state.dispatchActive) return;
     state.dispatchActive = true;
-    state.dispatchProgress = 8;
+    state.dispatchProgress = 12;
     const targetName = $("targetNodeSelect").value || "Win-RTX5060Ti-16G";
     $("cliJobStatus").textContent = `DISPATCHED -> ${targetName}`;
     toast(state.lang === "zh" ? `已派发渲染至 ${targetName}` : `Dispatched to ${targetName}`);
 
     const timer = setInterval(() => {
-      state.dispatchProgress = Math.min(100, state.dispatchProgress + 23);
+      state.dispatchProgress = Math.min(100, state.dispatchProgress + 24);
       state.vramHistory.push(Math.min(94, 58 + Math.round(Math.random() * 28)));
       state.vramHistory.shift();
       state.progHistory.push(state.dispatchProgress);
@@ -1273,6 +1597,8 @@
         state.assets.unshift({
           id: newId,
           name: `${state.scene}_${state.assets.length + 1}.${kind === "mesh" ? "glb" : "mp4"}`,
+          shortTag: kind === "mesh" ? "GLB · 6K" : "MP4 · NEW",
+          badge: kind === "mesh" ? "GLB" : "MP4",
           scene: state.scene,
           executed_node_id: "Win-RTX5060Ti",
           hue,
@@ -1281,11 +1607,13 @@
           meta: { kind, scrub_frames: 16, vertex_count: 3002, face_count: 6000 }
         });
         state.selectedAssetId = newId;
-        $("cliJobStatus").textContent = `COMPLETED: ${newId} (16-FRAME SPRITE READY)`;
+        $("cliJobStatus").textContent = `COMPLETED: ${newId}`;
         renderTelemetryAndNodes();
         renderVirtualizedList($("railVirtualViewport"), $("railVirtualSpacer"), $("railVirtualLayer"));
+        renderStyleBArchitecture();
+        renderStyleDArchitecture();
       }
-    }, 260);
+    }, 240);
   }
 
   function openPairingModal(role) {
@@ -1302,35 +1630,46 @@
     $("pairQrContainer").innerHTML = window.pxQrSvg ? window.pxQrSvg(url, 152) : "";
   }
 
+  function openCmdPaletteModal() {
+    pauseAutoTourOnUserAction();
+    $("cmdModal").classList.add("open");
+    $("cmdResultsList").innerHTML = DOMAINS.map((d) => `
+      <button class="btn" type="button" data-cmd-dom="${d.key}" style="justify-content:space-between;width:100%;">
+        <span>${d.idx} // ${d[state.lang]}</span>
+        <span style="color:var(--accent);">${d.key.toUpperCase()}</span>
+      </button>
+    `).join("");
+    $("cmdResultsList").querySelectorAll("[data-cmd-dom]").forEach((b) => {
+      b.onclick = () => {
+        $("cmdModal").classList.remove("open");
+        switchDomain(b.dataset.cmdDom, "", true);
+      };
+    });
+  }
+
   function animationLoop(now) {
     const tSec = now * 0.001;
-
-    // Auto-tour progression across the real TelaX Studio UI
     if (state.autoPlay) {
       const elapsed = now - state.tourStartedAt;
       const pct = Math.min(100, (elapsed / TOUR_INTERVAL_MS) * 100);
       const bar = $(`tourProg_${state.tourIdx}`);
       if (bar) bar.style.width = `${pct.toFixed(1)}%`;
-      if (elapsed >= TOUR_INTERVAL_MS) {
-        applyTourStep(state.tourIdx + 1, false);
-      }
+      if (elapsed >= TOUR_INTERVAL_MS) applyTourStep(state.tourIdx + 1, false);
     }
 
-    // Live procedural rendering on whichever workspace is currently active
+    const showFullInD = state.theme === "d" && ["llm", "assets", "batch", "review"].includes(state.domain);
     if (state.domain === "pose3d" || state.domain === "mesh3d") {
-      if (state.viewport3d && !state.viewport3d.isDragging()) {
-        state.viewport3d.nudgeOrbit(0.0045);
-      }
-    } else if (state.domain === "video" || state.domain === "image" || state.domain === "audio") {
+      if (state.viewport3d && !state.viewport3d.isDragging()) state.viewport3d.nudgeOrbit(0.0045);
+    } else if (state.domain === "video" || state.domain === "image" || state.domain === "audio" || showFullInD) {
       drawProcedural2DStage(tSec);
-    } else if (state.domain === "review" && state.autoPlay) {
+    }
+    if (state.domain === "review" && state.autoPlay) {
       const nextFrame = Math.floor(tSec * 6) % 24;
       if (nextFrame !== state.reviewFrame) {
         state.reviewFrame = nextFrame;
         drawReviewFrameCanvas();
       }
     }
-
     requestAnimationFrame(animationLoop);
   }
 
@@ -1340,16 +1679,60 @@
       state.tourStartedAt = performance.now();
       renderTourBar();
     };
-
     $("roleSelect").onchange = () => {
       pauseAutoTourOnUserAction();
       state.role = $("roleSelect").value;
       toast(`RBAC -> ${state.role.toUpperCase()}`);
     };
-
     ["promptInput", "ratioSelect", "resSelect", "quantSelect", "targetNodeSelect"].forEach((id) => {
-      $(id).addEventListener("input", () => { pauseAutoTourOnUserAction(); updateCompiledCli(); });
+      $(id).addEventListener("input", () => {
+        pauseAutoTourOnUserAction();
+        if (id === "promptInput" && $("dSpotlightPrompt")) $("dSpotlightPrompt").value = $("promptInput").value;
+        updateCompiledCli();
+      });
       $(id).addEventListener("change", () => { pauseAutoTourOnUserAction(); updateCompiledCli(); });
+    });
+
+    // Style D Spotlight Prompt bidirectional sync + controls
+    $("dSpotlightPrompt").addEventListener("input", () => {
+      pauseAutoTourOnUserAction();
+      $("promptInput").value = $("dSpotlightPrompt").value;
+      updateCompiledCli();
+    });
+    $("dBtnSubmit").onclick = triggerSimulatedJobDispatch;
+    $("dBtnCmdK").onclick = openCmdPaletteModal;
+    $("dBtnPair").onclick = () => openPairingModal("node");
+    $("dBtnCliPopover").onclick = () => {
+      pauseAutoTourOnUserAction();
+      $("consoleStrip").classList.toggle("d-popover-open");
+    };
+    $("dActCopyCli").onclick = () => {
+      if (navigator.clipboard) navigator.clipboard.writeText($("liveCliPre").textContent).catch(() => {});
+    };
+
+    // Style B Instrument Header & Stage Bar controls
+    $("bSearchTrigger").onclick = openCmdPaletteModal;
+    $("bBtnPair").onclick = () => openPairingModal("node");
+    $("bBtnPurge").onclick = () => $("btnFreeFleetVram").click();
+    $("bTabCliToggle").onclick = () => {
+      pauseAutoTourOnUserAction();
+      $("consoleStrip").classList.toggle("b-drawer-open");
+    };
+    $("bTabStage").onclick = () => $("consoleStrip").classList.remove("b-drawer-open");
+    $("bTabWireToggle").onclick = () => {
+      pauseAutoTourOnUserAction();
+      if (state.viewport3d) state.viewport3d.toggleWireMode();
+    };
+
+    document.querySelectorAll("[data-quick-scene]").forEach((b) => {
+      b.onclick = () => {
+        const sc = b.dataset.quickScene;
+        const dom = sc.startsWith("image_") ? "image" : "video";
+        switchDomain(dom, sc, true);
+      };
+    });
+    document.querySelectorAll("[data-quick-dom]").forEach((b) => {
+      b.onclick = () => switchDomain(b.dataset.quickDom, "", true);
     });
 
     $("meshPresetChips").querySelectorAll(".chip").forEach((c) => {
@@ -1361,7 +1744,6 @@
         updateCompiledCli();
       };
     });
-
     $("poseCamChips").querySelectorAll("[data-cam]").forEach((c) => {
       c.onclick = () => {
         pauseAutoTourOnUserAction();
@@ -1388,22 +1770,7 @@
       toast("INVITE URL COPIED");
     };
 
-    $("btnCmdPalette").onclick = () => {
-      pauseAutoTourOnUserAction();
-      $("cmdModal").classList.add("open");
-      $("cmdResultsList").innerHTML = DOMAINS.map((d) => `
-        <button class="btn" type="button" data-cmd-dom="${d.key}" style="justify-content:space-between;width:100%;">
-          <span>${d.idx} // ${d[state.lang]}</span>
-          <span style="color:var(--accent);">${d.key.toUpperCase()}</span>
-        </button>
-      `).join("");
-      $("cmdResultsList").querySelectorAll("[data-cmd-dom]").forEach((b) => {
-        b.onclick = () => {
-          $("cmdModal").classList.remove("open");
-          switchDomain(b.dataset.cmdDom, "", true);
-        };
-      });
-    };
+    $("btnCmdPalette").onclick = openCmdPaletteModal;
     $("btnCloseCmdModal").onclick = () => $("cmdModal").classList.remove("open");
     $("btnSyncAll").onclick = () => { pauseAutoTourOnUserAction(); renderTelemetryAndNodes(); toast("FLEET SYNCED"); };
     $("btnFreeFleetVram").onclick = () => {
@@ -1439,8 +1806,8 @@
       state.llmMessages.push({
         role: "assistant",
         node: "MacStudio-M3Ultra (Qwen3-32B)",
-        zh: `已按「${val}」生成 H3 镜头参数：ratio=16:9, quant=int8, 建议路由至 Win-RTX5060Ti。`,
-        en: `Compiled H3 shot spec for "${val}": ratio=16:9, quant=int8 -> routed to Win-RTX5060Ti.`
+        zh: `已按「${val}」生成 H3 镜头参数：ratio=16:9, quant=int8 -> Win-RTX5060Ti。`,
+        en: `Compiled H3 shot spec for "${val}": ratio=16:9, quant=int8 -> Win-RTX5060Ti.`
       });
       renderLlmWorkspace();
     };
@@ -1458,7 +1825,6 @@
       });
       renderTopDomains();
       renderBatchRuns();
-      toast(`SHARDED ${lines.length} SHOTS`);
     };
 
     document.querySelectorAll("[data-grade]").forEach((b) => {
@@ -1479,7 +1845,6 @@
       const md = buildReviewMarkdown();
       $("reviewAgentPreview").textContent = md;
       if (navigator.clipboard) navigator.clipboard.writeText(md).catch(() => {});
-      toast("AGENT REPORT COPIED");
     };
   }
 
@@ -1506,6 +1871,8 @@
     renderTourBar();
     renderTopDomains();
     renderSubNav();
+    renderStyleBArchitecture();
+    renderStyleDArchitecture();
     renderTelemetryAndNodes();
     if (state.domain === "llm") renderLlmWorkspace();
     if (state.domain === "assets") renderFleetAdmin();
@@ -1514,6 +1881,7 @@
     const promptTxt = state.lang === "zh" ? st.promptZh : st.promptEn;
     if (promptTxt && $("promptInput")) {
       $("promptInput").value = promptTxt;
+      if ($("dSpotlightPrompt")) $("dSpotlightPrompt").value = promptTxt;
       updateCompiledCli();
     }
   }
@@ -1523,5 +1891,5 @@
     if (pin && /^\d{6}$/.test(pin)) state.pairPin = pin;
   }
 
-  window.TelaShowcase = { init, setLang, syncPairContext };
+  window.TelaShowcase = { init, setLang, setTheme, syncPairContext };
 })();

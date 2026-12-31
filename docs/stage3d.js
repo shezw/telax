@@ -15,6 +15,50 @@
 (() => {
   "use strict";
 
+  function currentThemePalette() {
+    const th = document.documentElement.dataset.theme || "e";
+    if (th === "b") {
+      return {
+        th,
+        bgTop: "#f9fbff",
+        bgBot: "#e9f0f8",
+        grid: "rgba(2, 132, 199, 0.16)",
+        accent: "#ff5520",
+        cyan: "#0284c7",
+        joint: "#0f172a",
+        hudBg: "rgba(255, 255, 255, 0.88)",
+        hudBorder: "rgba(15, 23, 42, 0.14)",
+        meshBase: 222
+      };
+    }
+    if (th === "d") {
+      return {
+        th,
+        bgTop: "#071019",
+        bgBot: "#04080d",
+        grid: "rgba(16, 185, 129, 0.20)",
+        accent: "#10b981",
+        cyan: "#38bdf8",
+        joint: "#f1f5f9",
+        hudBg: "rgba(12, 22, 34, 0.76)",
+        hudBorder: "rgba(148, 163, 184, 0.24)",
+        meshBase: 24
+      };
+    }
+    return {
+      th: "e",
+      bgTop: "#07080a",
+      bgBot: "#07080a",
+      grid: "rgba(196, 248, 42, 0.16)",
+      accent: "#c4f82a",
+      cyan: "#38bdf8",
+      joint: "#eef1f6",
+      hudBg: "rgba(11, 13, 16, 0.88)",
+      hudBorder: "#262b36",
+      meshBase: 20
+    };
+  }
+
   function projectPoint(p, yaw, pitch, dist, cx, cy, fovScale) {
     const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
     const x1 = p[0] * cosY - p[2] * sinY;
@@ -59,9 +103,9 @@
       draw();
     }, { passive: false });
 
-    function drawFloorGrid(ctx, w, h, scale) {
+    function drawFloorGrid(ctx, w, h, scale, pal) {
       const cx = w * 0.48, cy = h * 0.58;
-      ctx.strokeStyle = "rgba(196, 248, 42, 0.16)";
+      ctx.strokeStyle = pal.grid;
       ctx.lineWidth = 1;
       for (let i = -4; i <= 4; i++) {
         const a = projectPoint([i * 0.48, -1.02, -1.92], yaw, pitch, dist, cx, cy, scale);
@@ -74,7 +118,7 @@
       }
     }
 
-    function drawPoseRig(ctx, w, h, scale, tSec) {
+    function drawPoseRig(ctx, w, h, scale, tSec, pal) {
       const cx = w * 0.48, cy = h * 0.54;
       const dyn = Math.sin(tSec * 2.1) * 0.12;
       const joints = {
@@ -102,7 +146,7 @@
         ["pelvis", "lHip"], ["lHip", "lKnee"], ["lKnee", "lFoot"],
         ["pelvis", "rHip"], ["rHip", "rKnee"], ["rKnee", "rFoot"]
       ];
-      ctx.strokeStyle = "#c4f82a";
+      ctx.strokeStyle = pal.accent;
       ctx.lineWidth = 2.6;
       bones.forEach(([k1, k2]) => {
         const p1 = projectPoint(joints[k1], yaw, pitch, dist, cx, cy, scale);
@@ -111,28 +155,27 @@
       });
       Object.keys(joints).forEach((k) => {
         const p = projectPoint(joints[k], yaw, pitch, dist, cx, cy, scale);
-        ctx.fillStyle = k === "head" ? "#38bdf8" : (k.includes("Hand") ? "#c4f82a" : "#eef1f6");
+        ctx.fillStyle = k === "head" ? pal.cyan : (k.includes("Hand") ? pal.accent : pal.joint);
         const r = k === "head" ? 8 : 3.5;
         ctx.fillRect(Math.round(p[0] - r), Math.round(p[1] - r), r * 2, r * 2);
       });
 
-      // Camera frustum guide HUD in top-right of 3D stage
       const hudW = 112, hudH = 68, hx = w - hudW - 10, hy = 30;
-      ctx.fillStyle = "rgba(11, 13, 16, 0.88)";
+      ctx.fillStyle = pal.hudBg;
       ctx.fillRect(hx, hy, hudW, hudH);
-      ctx.strokeStyle = "#262b36";
+      ctx.strokeStyle = pal.hudBorder;
       ctx.lineWidth = 1;
       ctx.strokeRect(hx, hy, hudW, hudH);
-      ctx.fillStyle = "#38bdf8";
+      ctx.fillStyle = pal.cyan;
       ctx.font = "700 9.5px monospace";
       ctx.fillText("CAM.DEPTH_PASS", hx + 6, hy + 13);
-      ctx.strokeStyle = "#38bdf8";
+      ctx.strokeStyle = pal.cyan;
       ctx.strokeRect(hx + 34, hy + 20, 44, 40);
-      ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.fillStyle = pal.th === "b" ? "rgba(2, 132, 199, 0.22)" : "rgba(56, 189, 248, 0.35)";
       ctx.fillRect(hx + 48, hy + 25, 16, 30);
     }
 
-    function drawLowPolyMesh(ctx, w, h, scale) {
+    function drawLowPolyMesh(ctx, w, h, scale, pal) {
       const cx = w * 0.42, cy = h * 0.54;
       const verts = [
         [0, 0.96, 0],
@@ -150,8 +193,8 @@
       const proj = verts.map((v) => projectPoint(v, yaw, pitch, dist, cx, cy, scale));
 
       const faces = [
-        ...tris.map((f, i) => ({ pts: f.map((k) => proj[k]), shade: 32 + i * 9 })),
-        ...quads.map((f, i) => ({ pts: f.map((k) => proj[k]), shade: 20 + (i * 7) % 36 }))
+        ...tris.map((f, i) => ({ pts: f.map((k) => proj[k]), step: i * 6 })),
+        ...quads.map((f, i) => ({ pts: f.map((k) => proj[k]), step: (i * 5) % 26 }))
       ].sort((a, b) => {
         const za = a.pts.reduce((s, p) => s + p[2], 0) / a.pts.length;
         const zb = b.pts.reduce((s, p) => s + p[2], 0) / b.pts.length;
@@ -163,32 +206,43 @@
         face.pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt[0], pt[1]) : ctx.lineTo(pt[0], pt[1])));
         ctx.closePath();
         if (wireMode !== "wire_only") {
-          const s = face.shade;
-          ctx.fillStyle = `rgba(${s}, ${s + 14}, ${s + 24}, 0.9)`;
+          if (pal.th === "b") {
+            const v = 224 + face.step;
+            ctx.fillStyle = `rgba(${v}, ${Math.min(255, v + 5)}, ${Math.min(255, v + 11)}, 0.92)`;
+          } else {
+            const s = pal.meshBase + face.step;
+            ctx.fillStyle = `rgba(${s}, ${s + 14}, ${s + 24}, 0.9)`;
+          }
           ctx.fill();
         }
-        ctx.strokeStyle = "#c4f82a";
+        ctx.strokeStyle = pal.accent;
         ctx.lineWidth = 1.25;
         ctx.stroke();
       });
 
-      // Live 2K UV Texture Atlas Inset on right of 3D Mesh Stage
       const uvW = Math.min(128, Math.floor(w * 0.28));
       const uvH = uvW;
       const ux = w - uvW - 12, uy = Math.max(30, Math.floor((h - uvH) * 0.5));
-      ctx.fillStyle = "#0b0d11";
+      ctx.fillStyle = pal.hudBg;
       ctx.fillRect(ux, uy, uvW, uvH);
-      ctx.strokeStyle = "#3a4254";
+      ctx.strokeStyle = pal.hudBorder;
       ctx.strokeRect(ux, uy, uvW, uvH);
-      ctx.fillStyle = "#38bdf8";
+      ctx.fillStyle = pal.cyan;
       ctx.font = "700 9px monospace";
       ctx.fillText("UV.2048_WEBP", ux + 5, uy + 12);
-      const cells = [
-        [8, 18, 42, 42, "#1e293b", "#38bdf8"],
-        [56, 18, 58, 34, "#1f2e1c", "#c4f82a"],
-        [8, 66, 52, 48, "#292136", "#a78bfa"],
-        [66, 58, 48, 56, "#182830", "#22c55e"]
-      ];
+      const cells = pal.th === "b"
+        ? [
+            [8, 18, 42, 42, "rgba(2,132,199,0.12)", "#0284c7"],
+            [56, 18, 58, 34, "rgba(255,85,32,0.12)", "#ff5520"],
+            [8, 66, 52, 48, "rgba(99,102,241,0.12)", "#6366f1"],
+            [66, 58, 48, 56, "rgba(22,163,74,0.12)", "#16a34a"]
+          ]
+        : [
+            [8, 18, 42, 42, "#1e293b", "#38bdf8"],
+            [56, 18, 58, 34, "#1f2e1c", pal.accent],
+            [8, 66, 52, 48, "#292136", "#a78bfa"],
+            [66, 58, 48, 56, "#182830", "#22c55e"]
+          ];
       const sc = uvW / 124;
       cells.forEach(([cx0, cy0, cw, ch, bg, fg]) => {
         ctx.fillStyle = bg;
@@ -200,33 +254,41 @@
 
     function draw(tSec = performance.now() * 0.001) {
       if (!canvas || !canvas.parentElement) return;
+      const pal = currentThemePalette();
       const rect = canvas.parentElement.getBoundingClientRect();
-      const w = Math.max(260, Math.floor(rect.width - 14));
-      const h = Math.max(190, Math.floor(rect.height - 14));
+      const pad = pal.th === "d" ? 0 : (pal.th === "b" ? 4 : 14);
+      const w = Math.max(260, Math.floor(rect.width - pad));
+      const h = Math.max(190, Math.floor(rect.height - pad));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
       }
       const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#07080a";
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, pal.bgTop);
+      bg.addColorStop(1, pal.bgBot);
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
-      const scale = Math.min(w, h) * 0.86;
-      drawFloorGrid(ctx, w, h, scale);
+
+      const scale = Math.min(w, h) * (pal.th === "d" ? 0.68 : 0.84);
+      drawFloorGrid(ctx, w, h, scale, pal);
       const mode = modeGetter();
       if (mode === "pose3d") {
-        drawPoseRig(ctx, w, h, scale, tSec);
+        drawPoseRig(ctx, w, h, scale, tSec, pal);
       } else {
-        drawLowPolyMesh(ctx, w, h, scale);
+        drawLowPolyMesh(ctx, w, h, scale, pal);
       }
-      ctx.fillStyle = "#c4f82a";
-      ctx.font = "700 10.5px monospace";
-      const trisLabel = presetName === "prop_3k" ? "3,000" : (presetName === "hero_12k" ? "12,000" : "6,000");
-      ctx.fillText(
-        mode === "pose3d"
-          ? `3D POSE DIRECTOR // YAW ${(yaw * 57.3).toFixed(0)}deg · LMB DRAG · WHEEL ZOOM`
-          : `LOW-POLY QUAD MESH // ${trisLabel} TRIS · ${wireMode.toUpperCase()}`,
-        10, 18
-      );
+      if (pal.th !== "d") {
+        ctx.fillStyle = pal.accent;
+        ctx.font = "700 10.5px monospace";
+        const trisLabel = presetName === "prop_3k" ? "3,000" : (presetName === "hero_12k" ? "12,000" : "6,000");
+        ctx.fillText(
+          mode === "pose3d"
+            ? `3D POSE DIRECTOR // YAW ${(yaw * 57.3).toFixed(0)}deg · LMB DRAG · WHEEL ZOOM`
+            : `LOW-POLY QUAD MESH // ${trisLabel} TRIS · ${wireMode.toUpperCase()}`,
+          10, 18
+        );
+      }
     }
 
     return {

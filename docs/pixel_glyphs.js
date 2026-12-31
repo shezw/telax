@@ -238,7 +238,55 @@
     return `<svg class="px-qr" viewBox="0 0 21 21" width="${size}" height="${size}" shape-rendering="crispEdges" fill="#08090b" aria-hidden="true">${rects}</svg>`;
   }
 
+  const curScript = document.currentScript || document.querySelector('script[src*="pixel_glyphs.js"]');
+  const ICON_ROOT = curScript
+    ? curScript.getAttribute("src").replace(/pixel_glyphs\.js.*$/, "icons")
+    : "./icons";
+
+  // Map logical UI icon names to our 12 bespoke AI-generated 3D icons per skin (style_b & style_d)
+  const GEN_ICON_MAP = {
+    brand: "spark",
+    brand_t: "spark",
+    video: "video",
+    swap: "video",
+    i2v: "video",
+    t2v: "video",
+    merge: "batch",
+    image: "image",
+    edit: "spark",
+    charsheet: "pose3d",
+    multiref: "image",
+    upscale: "spark",
+    pose3d: "pose3d",
+    mesh3d: "mesh3d",
+    audio: "audio",
+    llm: "llm",
+    agent: "llm",
+    terminal: "llm",
+    assets: "assets",
+    disk: "assets",
+    batch: "batch",
+    qa: "qa",
+    spark: "spark",
+    play: "spark",
+    gpu: "gpu",
+    p2p: "server",
+    server: "server",
+    client: "image"
+  };
+
+  function themeIcon(name, size = 18, explicitTheme = "") {
+    const th = explicitTheme || document.documentElement.dataset.theme || "e";
+    if ((th === "b" || th === "d") && GEN_ICON_MAP[name]) {
+      const file = GEN_ICON_MAP[name];
+      const folder = th === "b" ? "style_b" : "style_d";
+      return `<img class="gen-ic gen-ic-${th}" src="${ICON_ROOT}/${folder}/${file}.png" width="${size}" height="${size}" alt="" draggable="false" />`;
+    }
+    return pxSvg(name, size);
+  }
+
   window.pxSvg = pxSvg;
   window.pxIcon = pxSvg;
+  window.themeIcon = themeIcon;
   window.pxQrSvg = pxQrSvg;
 })();

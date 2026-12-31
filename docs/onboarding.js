@@ -291,9 +291,10 @@
   function renderOnboardingPanel() {
     const t = I18N[state.lang];
     const px = window.pxSvg || (() => "");
+    const tic = window.themeIcon || px;
 
     $("txtGuideHeader").textContent = t.guideHeader;
-    $("txtDetectedArch").innerHTML = `${px("gpu", 11)}<span>${t.detectedPrefix} ${state.detectedKey.toUpperCase()}</span>`;
+    $("txtDetectedArch").innerHTML = `${tic("gpu", 14)}<span>${t.detectedPrefix} ${state.detectedKey.toUpperCase()}</span>`;
     $("btnLangSwitch").innerHTML = `${px("globe", 12)}<span>${t.langToggle}</span>`;
 
     $("txtPairHeader").textContent = t.pairHeader;
@@ -307,12 +308,12 @@
       { role: "client", num: "03", icon: "client" }
     ];
 
-    // 3-Way Tab Switcher (NOT tiled vertically!)
+    // 3-Way Tab Switcher with skin-specific bespoke generated icons in Style B & Style D
     const tabsBox = $("roleSwitchTabs");
     tabsBox.innerHTML = roles.map(({ role, num, icon }) => `
       <button class="role-tab ${state.activeRole === role ? "active" : ""}" type="button" data-switch-role="${role}">
         <span class="rt-num">${num}</span>
-        ${px(icon, 15)}
+        ${tic(icon, 19)}
         <span>${t.tabs[role]}</span>
       </button>
     `).join("");
@@ -348,7 +349,7 @@
         <div class="blk-head">
           <div class="blk-title">
             <span class="blk-num">${roleSpec.num}</span>
-            ${px(roleSpec.icon, 15)}
+            ${tic(roleSpec.icon, 20)}
             <span>${meta.title}</span>
           </div>
           <span class="auto-tag">${isAuto ? t.autoMatched : t.manualSelected}: ${targetObj.key}</span>
@@ -370,7 +371,7 @@
         </div>
 
         ${role !== "hub" ? `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 8px;background:#0a0c10;border:1px solid var(--border);border-radius:2px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 8px;background:var(--bg-console);border:1px solid var(--border);border-radius:var(--radius-sm);">
             <a href="${pairURI || `telax-pair://join?h=${encodeURIComponent(effectiveHost())}&p=${effectivePin()}&r=${role}`}" style="font-family:var(--font-mono);font-size:10.5px;color:var(--cyan);text-decoration:none;display:inline-flex;align-items:center;gap:5px;">
               ${px("link", 12)}<span>${t.btnDeepLink} (telax-pair://)</span>
             </a>
@@ -380,7 +381,7 @@
 
         <div class="code-card">
           <div class="code-card-head">
-            <span style="display:inline-flex;align-items:center;gap:5px;">${px("terminal", 12)}<span>${t.lblCli}</span></span>
+            <span style="display:inline-flex;align-items:center;gap:5px;">${tic("terminal", 14)}<span>${t.lblCli}</span></span>
             <button class="btn-mini-copy" type="button" data-copy-target="activeCliPre">${px("copy", 11)}<span>${t.btnCopy}</span></button>
           </div>
           <pre class="pre-cmd" id="activeCliPre"></pre>
@@ -388,7 +389,7 @@
 
         <div class="code-card agent-card">
           <div class="code-card-head">
-            <span style="color:var(--cyan);display:inline-flex;align-items:center;gap:5px;">${px("agent", 12)}<span>${t.lblAgent}</span></span>
+            <span style="color:var(--cyan);display:inline-flex;align-items:center;gap:5px;">${tic("agent", 16)}<span>${t.lblAgent}</span></span>
             <button class="btn-mini-copy" type="button" data-copy-target="activeAgentPre">${px("copy", 11)}<span>${t.btnCopy}</span></button>
           </div>
           <pre class="pre-agent" id="activeAgentPre"></pre>
@@ -454,6 +455,7 @@
     if (window.TelaShowcase) {
       window.TelaShowcase.init(state.lang);
     }
+    window.addEventListener("telax-theme-change", () => renderOnboardingPanel());
     renderOnboardingPanel();
   });
 })();
