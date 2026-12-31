@@ -1,0 +1,62 @@
+# TelaX Studio
+# .github/workflows/deploy-pages.yml    2026-12-31
+#
+# @link    : https://github.com/shezw/telax
+# @author  : shezw
+# @email   : hello@shezw.com
+
+name: Deploy TelaX Pages & Fastly CDN Installers
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - ".github/workflows/deploy-pages.yml"
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "telax-pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Stage docs & mirror 14 latest Release installers onto /dl/
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          cp -R docs _site
+          rm -rf _site/dl
+          mkdir -p _site/dl
+          touch _site/.nojekyll
+          gh release download -R "${GITHUB_REPOSITORY}" --dir _site/dl --clobber
+          ls -lh _site/dl/
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

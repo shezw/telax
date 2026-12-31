@@ -8,6 +8,7 @@
 .agent/
 .DS_Store
 dist/
+docs/dl
 bin/
 .cache/
 *.db

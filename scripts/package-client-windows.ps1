@@ -116,7 +116,7 @@ Set-Content -Path $WxsPath -Value $WxsXml -Encoding UTF8
 & (Join-Path $WixBin "candle.exe") -nologo -arch $WixArch -out $WixObjPath $WxsPath
 if ($LASTEXITCODE -ne 0) { throw "WiX candle.exe failed for $Label" }
 
-& (Join-Path $WixBin "light.exe") -nologo -sval -out $OutMsi $WixObjPath
+& (Join-Path $WixBin "light.exe") -nologo -sval -spdb -out $OutMsi $WixObjPath
 if ($LASTEXITCODE -ne 0) { throw "WiX light.exe failed for $Label" }
 
 Write-Host "[OK] Built $OutMsi"

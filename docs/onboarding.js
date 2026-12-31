@@ -17,6 +17,15 @@
 
   const RELEASE_BASE = "https://github.com/shezw/telax/releases/latest/download";
   const PAGES_ROOT = "https://shezw.github.io/telax";
+  const CDN_DL_BASE = `${PAGES_ROOT}/dl`;
+  const SCRIPT_ROOT = (() => {
+    const cs = document.currentScript;
+    if (cs && cs.src) {
+      return cs.src.replace(/\/onboarding\.js(?:\?.*)?$/, "");
+    }
+    return PAGES_ROOT;
+  })();
+  const PRIMARY_DL_BASE = `${SCRIPT_ROOT}/dl`;
 
   // Canonical 14-target build matrix across Hub/Server (5), Compute Node (3), and Client (6)
   const TARGETS = {
@@ -230,9 +239,9 @@
 
     const art = artifactName("client", targetObj);
     if (isWin) {
-      return `irm ${RELEASE_BASE}/${art} -OutFile ${art}; Start-Process msiexec.exe -ArgumentList "/i ${art} /passive"`;
+      return `irm ${CDN_DL_BASE}/${art} -OutFile ${art}; Start-Process msiexec.exe -ArgumentList "/i ${art} /passive"`;
     }
-    return `curl -fLO ${RELEASE_BASE}/${art} && open "${art}" 2>/dev/null || chmod +x "${art}"`;
+    return `curl -fLO ${CDN_DL_BASE}/${art} && open "${art}" 2>/dev/null || chmod +x "${art}"`;
   }
 
   function buildAgentPrompt(role, targetObj) {
@@ -240,7 +249,7 @@
     const pin = effectivePin();
     const pinFmt = `${pin.slice(0, 3)}-${pin.slice(3)}`;
     const art = artifactName(role, targetObj);
-    const dlURL = `${RELEASE_BASE}/${art}`;
+    const dlURL = `${CDN_DL_BASE}/${art}`;
     const isArm32 = targetObj.key === "linux-arm32";
 
     if (state.lang === "zh") {
@@ -334,7 +343,8 @@
     const targetObj = list.find((x) => x.key === curKey) || list[0];
     const isAuto = targetObj.key === state.detectedKey;
     const art = artifactName(role, targetObj);
-    const dlHref = `${RELEASE_BASE}/${art}`;
+    const dlHref = `${PRIMARY_DL_BASE}/${art}`;
+    const releaseHref = `${RELEASE_BASE}/${art}`;
     const pairURI = buildPairURI(role);
 
     const optionsHtml = list.map((item) => {
@@ -363,21 +373,24 @@
             <select class="sel-arch" id="activeArchSelect" data-arch-role="${role}" aria-label="${meta.title}">
               ${optionsHtml}
             </select>
-            <a class="btn-dl" id="activeDownloadBtn" href="${dlHref}" data-dl-role="${role}">
+            <a class="btn-dl" id="activeDownloadBtn" href="${dlHref}" download="${art}" data-dl-role="${role}">
               ${px("download", 13)}
               <span>${t.btnDownload}</span>
             </a>
           </div>
         </div>
 
-        ${role !== "hub" ? `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 8px;background:var(--bg-console);border:1px solid var(--border);border-radius:var(--radius-sm);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 8px;background:var(--bg-console);border:1px solid var(--border);border-radius:var(--radius-sm);">
+          ${role !== "hub" ? `
             <a href="${pairURI || `telax-pair://join?h=${encodeURIComponent(effectiveHost())}&p=${effectivePin()}&r=${role}`}" style="font-family:var(--font-mono);font-size:10.5px;color:var(--cyan);text-decoration:none;display:inline-flex;align-items:center;gap:5px;">
               ${px("link", 12)}<span>${t.btnDeepLink} (telax-pair://)</span>
             </a>
-            <a href="http://${effectiveHost()}/dl/${art}" style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">LAN Mirror</a>
+          ` : `<span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);">MIRROR // PAGES CDN + RELEASE</span>`}
+          <div style="display:flex;align-items:center;gap:8px;">
+            ${role !== "hub" ? `<a href="http://${effectiveHost()}/dl/${art}" style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">LAN Mirror</a>` : ""}
+            <a href="${releaseHref}" target="_blank" rel="noopener" style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">GitHub Release</a>
           </div>
-        ` : ""}
+        </div>
 
         <div class="code-card">
           <div class="code-card-head">

@@ -11,6 +11,7 @@ set -eu
 ROLE="node"
 TARGET=""
 PAIR_URL=""
+CDN_BASE="${TELAX_CDN_BASE:-https://shezw.github.io/telax/dl}"
 RELEASE_BASE="${TELAX_RELEASE_BASE:-https://github.com/shezw/telax/releases/latest/download}"
 INSTALL_DIR="${TELAX_INSTALL_DIR:-$HOME/.telax/bin}"
 
@@ -44,8 +45,11 @@ BIN_NAME="telax-${ROLE}"
 ARTIFACT="telax-${ROLE}-${TARGET}"
 mkdir -p "${INSTALL_DIR}"
 
-echo "[TelaX] Downloading ${ARTIFACT} from ${RELEASE_BASE}..."
-curl -fL "${RELEASE_BASE}/${ARTIFACT}" -o "${INSTALL_DIR}/${BIN_NAME}"
+echo "[TelaX] Downloading ${ARTIFACT} via Pages CDN (${CDN_BASE})..."
+if ! curl -fL --retry 2 --connect-timeout 8 "${CDN_BASE}/${ARTIFACT}" -o "${INSTALL_DIR}/${BIN_NAME}"; then
+  echo "[TelaX] CDN unavailable, falling back to GitHub Release (${RELEASE_BASE})..."
+  curl -fL --retry 3 --retry-delay 2 "${RELEASE_BASE}/${ARTIFACT}" -o "${INSTALL_DIR}/${BIN_NAME}"
+fi
 chmod +x "${INSTALL_DIR}/${BIN_NAME}"
 echo "[TelaX] Installed ${INSTALL_DIR}/${BIN_NAME}"
 
