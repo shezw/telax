@@ -15,13 +15,419 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="refresh" content="0; url=./join/" />
-  <title>TelaX Studio</title>
-  <script>
-    window.location.replace("./join/" + (window.location.search || "") + (window.location.hash || ""));
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TelaX Studio // Multi-Device AIGC Production Platform</title>
+  <link rel="stylesheet" href="./styles.css" />
 </head>
-<body style="background:#08090b;color:#eef1f6;font-family:monospace;padding:24px;">
-  Redirecting to <a href="./join/" style="color:#c4f82a;">TelaX Studio Installer &amp; Device Onboarding</a>...
+<body>
+  <!-- Strict 2/3 Left (Actual TelaX Studio UI) + 1/3 Right (3-Tab Onboarding & Pairing Switcher) -->
+  <main class="split-layout">
+    <!-- Left 2/3: Actual TelaX Studio UI with Pure-Code Auto-Switching Workflows (0 <video> files) -->
+    <section class="col-showcase" id="showcaseCol">
+      <!-- Slim 32px Automated Workflow Tour Controller driving the Real UI below -->
+      <div class="tour-strip">
+        <div class="tour-left">
+          <span class="tour-prefix" id="txtTourPrefix">真实 UI 自动工作流:</span>
+          <div class="tour-steps" id="tourStepsBox"></div>
+        </div>
+        <button class="btn" id="btnToggleAutoPlay" type="button" style="height:22px;font-size:10px;"></button>
+      </div>
+
+      <!-- Exact 72px (2x Height) Tactile Pixel-Icon Function & Fleet Telemetry Bar -->
+      <header class="topbar" id="mainTopbar">
+        <div class="topbar-left">
+          <div class="brand">
+            <div class="brand-mark" id="brandEmblem"></div>
+            <div>
+              <div>TELAX.STUDIO</div>
+              <div class="brand-sub">PIXEL // v1.0</div>
+            </div>
+          </div>
+
+          <nav class="domain-bar" id="domainBar" aria-label="主工作域"></nav>
+
+          <button class="keycap" id="btnCmdPalette" type="button" title="⌘K">
+            <span class="k-idx">CMD</span>
+            <span id="icCmdK"></span>
+            <span>⌘K</span>
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <div style="display:flex;flex-direction:column;gap:3px;">
+            <select class="sel" id="roleSelect" style="height:25px;padding:0 4px;font-size:9px;color:var(--accent);width:94px;"></select>
+            <select class="sel" id="projectSelect" style="height:25px;padding:0 4px;font-size:9px;width:94px;"></select>
+          </div>
+
+          <div class="telemetry-grid">
+            <span class="tel-pill"><span class="led"></span><span id="icTelGpu"></span><span id="txtFleet">3 GPU</span></span>
+            <span class="tel-pill"><span class="led"></span><span id="icTelP2P"></span><span id="txtP2P">2 SEED</span></span>
+            <span class="tel-pill"><span class="led"></span><span id="icTelQueue"></span><span id="txtQueue">READY</span></span>
+            <span class="tel-pill"><span class="led"></span><span id="icTelCas"></span><span>206</span></span>
+          </div>
+
+          <button class="keycap action-accent" id="btnOpenPairModal" type="button">
+            <span class="k-idx">NEW</span>
+            <span id="icPairNode"></span>
+            <span id="lblKeyPair">配对</span>
+          </button>
+          <button class="keycap" id="btnSyncAll" type="button">
+            <span class="k-idx">SYN</span>
+            <span id="icRefresh"></span>
+            <span id="lblKeySync">刷新</span>
+          </button>
+          <button class="keycap action-danger" id="btnFreeFleetVram" type="button">
+            <span class="k-idx">MEM</span>
+            <span id="icPurgeVram"></span>
+            <span id="lblKeyPurge">清显存</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 32px Contextual Sub-Mode Strip -->
+      <div class="subnav" id="subNavStrip">
+        <div class="subnav-tabs" id="subNavTabs"></div>
+        <div style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:10px;color:var(--text-muted);white-space:nowrap;">
+          <span id="activeSceneTag">SCENE: VIDEO_SWAP</span>
+          <span id="toastBanner" style="color:var(--accent);font-weight:700;"></span>
+        </div>
+      </div>
+
+      <!-- Domains 01..05: Three-Column Creation & 3D Matrix -->
+      <div class="matrix-shell" id="creationShell">
+        <section class="col-left">
+          <div class="sec-head">
+            <span id="composerTitle">PARAM.MATRIX // 参数与能力路由</span>
+            <span id="composerCapBadge" style="color:var(--cyan);">CAP: TELA_H3_VIDEO</span>
+          </div>
+
+          <div class="form-scroll">
+            <div class="field-box">
+              <div class="field-lbl">
+                <span id="lblTargetDevice">TARGET.DEVICE // 算力节点路由</span>
+                <span style="color:var(--accent);">AUTO</span>
+              </div>
+              <select class="sel" id="targetNodeSelect"></select>
+            </div>
+
+            <div class="field-box" id="boxMeshPresets" style="display:none;">
+              <div class="field-lbl"><span id="lblMeshPresets">LOWPOLY.PRESET // 一键游戏低模拓扑</span></div>
+              <div class="chip-row" id="meshPresetChips">
+                <button class="chip active" type="button" data-preset="char_6k">6K Quad+2K UV</button>
+                <button class="chip" type="button" data-preset="prop_3k">Prop 3K</button>
+                <button class="chip" type="button" data-preset="hero_12k">Hero 12K</button>
+                <button class="chip" type="button" data-preset="lato2_clean">LATO.2</button>
+              </div>
+            </div>
+
+            <div class="field-box" id="boxPoseControls" style="display:none;">
+              <div class="field-lbl"><span id="lblPoseCamera">POSE.CAMERA // 3D 骨骼机位与动作</span></div>
+              <div class="chip-row" id="poseCamChips">
+                <button class="chip active" type="button" data-cam="three_quarter">45deg</button>
+                <button class="chip" type="button" data-cam="front">Front</button>
+                <button class="chip" type="button" data-cam="low_hero">Low Hero</button>
+                <button class="chip" type="button" data-cam="top">Top</button>
+                <button class="chip" type="button" id="btnTogglePoseArm">Arm Pose</button>
+              </div>
+            </div>
+
+            <div class="field-box">
+              <div class="field-lbl"><span id="lblPromptField">PROMPT // 视觉与镜头描述</span><span style="color:var(--text-muted);">⌘↵</span></div>
+              <textarea class="txt" id="promptInput"></textarea>
+            </div>
+
+            <div class="field-box">
+              <div class="field-lbl"><span id="lblFormatField">FORMAT &amp; ENGINE // 画幅 · 档位 · 量化</span></div>
+              <div class="grid-2">
+                <div>
+                  <div style="font-size:9px;color:var(--text-muted);margin-bottom:2px;">ASPECT</div>
+                  <select class="sel" id="ratioSelect">
+                    <option value="16:9">16:9</option>
+                    <option value="9:16">9:16</option>
+                    <option value="2.39:1">2.39:1</option>
+                    <option value="1:1">1:1</option>
+                  </select>
+                </div>
+                <div>
+                  <div style="font-size:9px;color:var(--text-muted);margin-bottom:2px;">TIER</div>
+                  <select class="sel" id="resSelect">
+                    <option value="hd">HD</option>
+                    <option value="ultra">ULTRA</option>
+                    <option value="standard">STD</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid-2" style="margin-top:4px;">
+                <div>
+                  <div style="font-size:9px;color:var(--text-muted);margin-bottom:2px;">QUANT</div>
+                  <select class="sel" id="quantSelect">
+                    <option value="int8">INT8</option>
+                    <option value="fp16">FP16</option>
+                  </select>
+                </div>
+                <div>
+                  <div style="font-size:9px;color:var(--text-muted);margin-bottom:2px;">MIN VRAM</div>
+                  <select class="sel" id="vramGateSelect">
+                    <option value="8000">8 GB</option>
+                    <option value="12000">12 GB</option>
+                    <option value="16000">16 GB</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="exec-bar">
+            <button class="btn" id="btnDryRunCopy" type="button"><span id="icDryRun"></span><span>CLI</span></button>
+            <button class="btn btn-primary" id="btnSubmitJob" type="button" style="flex:1;"><span id="icPlay"></span><span id="txtSubmitBtn">派发渲染任务</span></button>
+          </div>
+        </section>
+
+        <section class="col-center">
+          <div class="sec-head">
+            <span>VIEW // STAGE_VIEWPORT (PURE-CODE LIVE)</span>
+            <div style="display:flex;gap:5px;">
+              <button class="btn" id="btnToggle3DWire" type="button" style="height:20px;padding:0 6px;display:none;">WIREFRAME</button>
+              <span style="display:inline-flex;align-items:center;gap:4px;color:var(--text-dim);"><span id="icGrid"></span><span>0 VIDEO</span></span>
+            </div>
+          </div>
+
+          <div class="stage-viewport">
+            <div class="stage-canvas-wrap">
+              <canvas id="stage3dCanvas" style="display:none;cursor:grab;"></canvas>
+              <canvas id="stageProcCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="console-strip">
+            <div class="console-cell">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:9.5px;">
+                <span style="color:var(--accent);font-weight:700;">CLI.COMPILED // LIVE</span>
+                <button class="btn" id="btnCopyCli" type="button" style="height:18px;padding:0 6px;"><span id="icCopy"></span><span>COPY</span></button>
+              </div>
+              <pre class="cli-pre" id="liveCliPre"></pre>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:9px;color:var(--text-muted);">
+                <span id="cliJobStatus">STATUS: READY</span>
+                <span>CAS + P2P SWARM</span>
+              </div>
+            </div>
+            <div class="console-cell">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-family:var(--font-mono);font-size:9.5px;white-space:nowrap;">
+                <span style="color:var(--cyan);font-weight:700;">GPU.FLEET</span>
+                <span id="sparkVramLabel" style="color:var(--text-dim);">VRAM</span>
+              </div>
+              <svg id="fleetSparkSvg" viewBox="0 0 240 48" preserveAspectRatio="none" style="width:100%;height:48px;background:#060709;border:1px solid var(--border);">
+                <polyline id="sparkVramPoly" points="0,36 240,36" fill="none" stroke="#38bdf8" stroke-width="1.8"/>
+                <polyline id="sparkJobPoly" points="0,44 240,44" fill="none" stroke="#c4f82a" stroke-width="1.6" stroke-dasharray="3,2"/>
+              </svg>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:9px;color:var(--text-muted);">
+                <span style="color:var(--cyan);">VRAM_ALLOC</span>
+                <span style="color:var(--accent);">JOB_PROGRESS</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="col-right">
+          <div class="sec-head">
+            <span id="lblRailTitle">ASSET.HISTORY // 悬停 16 帧刮擦</span>
+            <span id="railAssetCount">6 ITEMS</span>
+          </div>
+          <div style="padding:5px;border-bottom:1px solid var(--border);">
+            <input class="inp" id="railSearchInput" placeholder="过滤镜头..." />
+          </div>
+          <div class="vlist-wrap" id="railVirtualViewport">
+            <div id="railVirtualSpacer"></div>
+            <div id="railVirtualLayer"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Domain 06: Node-Routed Local LLM Director -->
+      <section class="full-workspace" id="wsLlm">
+        <div class="sec-head">
+          <span id="lblLlmHead">06 // 算力池节点路由本地 LLM 导演台</span>
+          <span id="llmNodeBadge">ROUTED: MacStudio-M3Ultra</span>
+        </div>
+        <div id="llmMessagesBox" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;"></div>
+        <div style="padding:8px;border-top:1px solid var(--border);display:flex;gap:6px;">
+          <input class="inp" id="llmPromptInput" />
+          <button class="btn btn-primary" id="btnSendLlm" type="button">发送指令</button>
+        </div>
+      </section>
+
+      <!-- Domain 07: Fleet P2P Seeder Manager & 16-Frame Scrubbing Asset Catalog -->
+      <section class="full-workspace" id="wsAssets">
+        <div class="sec-head">
+          <span id="lblAssetsHead">07 // 局域网 16MiB P2P 模型做种 &amp; 无 SMB 四层流媒体资产库</span>
+          <button class="btn" id="btnToggle10kBench" type="button" style="height:20px;"></button>
+        </div>
+        <div class="ws-assets-grid">
+          <div style="border-right:1px solid var(--border);padding:8px;overflow-y:auto;" id="fleetAdminList"></div>
+          <div style="display:flex;flex-direction:column;min-height:0;">
+            <div id="lblScrubBanner" style="padding:6px 8px;border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:10px;color:var(--text-dim);"></div>
+            <div class="vlist-wrap" id="catVirtualViewport">
+              <div id="catVirtualSpacer"></div>
+              <div id="catVirtualLayer"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Domain 08: Multi-Node Sharded Template Batch Studio -->
+      <section class="full-workspace" id="wsBatch">
+        <div class="sec-head">
+          <span id="lblBatchHead">08 // 多节点并发分片模板批处理 (${a}..${z})</span>
+          <span id="batchCountBadge">1 RUNS</span>
+        </div>
+        <div class="ws-batch-grid">
+          <div style="border-right:1px solid var(--border);padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;">
+            <div class="field-box">
+              <div class="field-lbl"><span>BATCH NAME</span></div>
+              <input class="inp" id="batchNameInput" value="EP01-MultiGPU-Sharded" />
+            </div>
+            <div class="field-box">
+              <div class="field-lbl"><span>PROMPT TEMPLATE (${a}, ${b})</span></div>
+              <textarea class="txt" id="batchTemplateInput">Cinematic medium shot of ${a}, ${b} lighting, anamorphic 35mm</textarea>
+            </div>
+            <div class="field-box">
+              <div class="field-lbl"><span>INPUT SHOTS</span></div>
+              <textarea class="txt" id="batchFilesInput" style="font-family:var(--font-mono);">shot01_cyber-hero_neon-rain.mp4
+shot02_mech-pilot_hangar-warm.mp4
+shot03_street-runner_dawn-fog.mp4
+shot04_sentinel-guard_sunset.mp4</textarea>
+            </div>
+            <button class="btn btn-primary" id="btnLaunchBatch" type="button"></button>
+          </div>
+          <div style="padding:10px;overflow-y:auto;" id="batchRunsList"></div>
+        </div>
+      </section>
+
+      <!-- Domain 09: Collaborative ABCD Pipeline Review with RBAC Director Lock -->
+      <section class="full-workspace" id="wsReview">
+        <div class="sec-head">
+          <span id="lblReviewHead">09 // 多人协同 ABCD 审片流水线</span>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <select class="sel" id="reviewPipelineSelect" style="height:20px;padding:0 5px;width:190px;"></select>
+            <button class="btn btn-primary" id="btnExportAgentReport" type="button" style="height:20px;"></button>
+          </div>
+        </div>
+        <div class="ws-review-grid">
+          <div style="border-right:1px solid var(--border);overflow-y:auto;padding:7px;" id="reviewShotsList"></div>
+          <div style="border-right:1px solid var(--border);display:flex;flex-direction:column;background:#050608;">
+            <div style="flex:1;display:grid;place-items:center;padding:8px;">
+              <canvas id="reviewProcCanvas" style="max-width:100%;border:1px solid var(--border);"></canvas>
+            </div>
+            <div style="height:36px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:8px;">
+              <button class="btn" id="btnStepPrevFrame" type="button"></button>
+              <button class="btn" id="btnStepNextFrame" type="button"></button>
+            </div>
+          </div>
+          <div style="padding:9px;display:flex;flex-direction:column;gap:7px;overflow-y:auto;">
+            <div id="reviewShotHeader" style="font-family:var(--font-mono);font-weight:800;font-size:11px;color:var(--accent);"></div>
+            <div class="grid-2">
+              <button class="btn btn-primary" id="btnGradeA" type="button" data-grade="A"></button>
+              <button class="btn" id="btnGradeB" type="button" data-grade="B"></button>
+              <button class="btn" id="btnGradeC" type="button" data-grade="C"></button>
+              <button class="btn" id="btnGradeD" type="button" data-grade="D"></button>
+            </div>
+            <div class="field-box">
+              <div class="field-lbl"><span id="lblReviewNote"></span></div>
+              <textarea class="txt" id="reviewNoteInput" style="min-height:52px;"></textarea>
+            </div>
+            <label style="display:flex;align-items:flex-start;gap:6px;font-family:var(--font-mono);font-size:10px;color:var(--accent);">
+              <input type="checkbox" id="chkDirectorLock" />
+              <span id="txtDirectorLock"></span>
+            </label>
+            <button class="btn btn-primary" id="btnSaveGrade" type="button"></button>
+            <pre class="cli-pre" id="reviewAgentPreview" style="max-height:130px;flex:1;color:var(--text-dim);"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Embedded Pairing Modal (Pixel SVG QR + 6-Digit PIN + GitHub Pages Link) -->
+      <div class="modal-backdrop" id="pairModal">
+        <div class="modal-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="color:var(--accent);font-size:11px;" id="lblPairModalTitle"></strong>
+            <button class="btn" id="btnClosePairModal" type="button" style="height:20px;">ESC</button>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <button class="chip active" type="button" data-inv-role="node">NODE</button>
+            <button class="chip" type="button" data-inv-role="client">CLIENT</button>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;">
+            <div id="pairQrContainer" style="width:164px;height:164px;background:#eef1f6;padding:6px;display:grid;place-items:center;flex-shrink:0;"></div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;">
+              <div>
+                <div style="font-size:9.5px;color:var(--text-muted);">6-DIGIT PAIRING PIN</div>
+                <div id="pairPinValue" style="font-size:24px;font-weight:800;color:var(--accent);letter-spacing:2px;">482-915</div>
+              </div>
+              <div>
+                <div style="font-size:9.5px;color:var(--text-muted);margin-bottom:2px;">GITHUB PAGES INVITE (?h=&amp;p=&amp;r=&amp;f=)</div>
+                <input class="inp" id="pairPagesUrl" readonly />
+              </div>
+              <button class="btn btn-primary" id="btnCopyPairLink" type="button">COPY INVITE LINK</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ⌘K Global Command Palette -->
+      <div class="modal-backdrop" id="cmdModal">
+        <div class="modal-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="color:var(--accent);">CMD.PALETTE // 01..09</strong>
+            <button class="btn" id="btnCloseCmdModal" type="button" style="height:20px;">ESC</button>
+          </div>
+          <div id="cmdResultsList" style="display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right 1/3: 3-Way Tab Switcher (Host/Server | Compute Node | Client) + Auto/Dropdown Arch + Agent Prompts -->
+    <aside class="col-guide" id="guideCol">
+      <header class="guide-topbar">
+        <div class="guide-title" id="txtGuideHeader">DEPLOY &amp; PAIR // 安装与配对</div>
+        <div class="guide-actions">
+          <span class="sys-badge" id="txtDetectedArch">HOST: DETECTING</span>
+          <a class="btn-top" href="https://github.com/shezw/telax" target="_blank" rel="noopener">GITHUB</a>
+          <button class="btn-top btn-lang" id="btnLangSwitch" type="button">EN / 英文</button>
+        </div>
+      </header>
+
+      <div class="guide-body">
+        <div class="pair-banner">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:var(--accent);font-size:10.5px;" id="txtPairHeader">PAIRING // 主机地址与 6 位配对口令</strong>
+            <span style="font-size:9.5px;color:var(--cyan);">?h=&amp;p=&amp;r=&amp;f=</span>
+          </div>
+          <div style="font-size:10.5px;color:var(--text-dim);font-family:var(--font-ui);" id="txtPairHint"></div>
+          <div class="pair-row">
+            <div>
+              <div style="font-size:9.5px;color:var(--text-muted);margin-bottom:2px;" id="lblInputHub">主机地址</div>
+              <input class="inp-sm" id="inpHubHost" placeholder="192.168.100.10:8788" />
+            </div>
+            <div>
+              <div style="font-size:9.5px;color:var(--text-muted);margin-bottom:2px;" id="lblInputPin">6 位口令</div>
+              <input class="inp-sm" id="inpPairPin" placeholder="482-915" maxlength="7" style="color:var(--accent);font-weight:800;" />
+            </div>
+          </div>
+          <div id="clipInjectNotice" style="display:none;font-size:10.5px;color:var(--accent);"></div>
+        </div>
+
+        <!-- 3-Way Tab Switcher (Never Tiled!) -->
+        <nav class="role-tabs" id="roleSwitchTabs" aria-label="安装角色切换"></nav>
+
+        <!-- Single Active Installation & Agent Prompt Panel -->
+        <div id="activeBlockPanel"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="./pixel_glyphs.js"></script>
+  <script src="./stage3d.js"></script>
+  <script src="./showcase.js"></script>
+  <script src="./onboarding.js"></script>
 </body>
 </html>
