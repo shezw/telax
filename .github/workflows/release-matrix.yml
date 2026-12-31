@@ -1,0 +1,40 @@
+# TelaX Studio
+# .github/workflows/release-matrix.yml    2026-12-31
+#
+# @link    : https://github.com/shezw/telax
+# @author  : shezw
+# @email   : hello@shezw.com
+
+name: Build Hub (5 Targets) & Node (3 Targets) Matrix
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  go-matrix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout umbrella & submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Run unit & integration tests across proto, hub, and node
+        run: go test -v ./telax-proto/... ./telax-hub/... ./telax-node/...
+
+      - name: Cross-compile 8 static binaries (incl. linux-arm32)
+        run: ./scripts/build-matrix.sh
+
+      - name: Upload cross-platform binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: telax-hub-and-node-binaries
+          path: dist/telax-*
