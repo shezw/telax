@@ -12,11 +12,11 @@
     @email   : hello@shezw.com
 -->
 
-# TelaX Studio (`telax` · v2.1.0)
+# TelaX Studio (`telax` · v2.1.1)
 
 **Multi-Role & Multi-Device AIGC Studio Platform** with strict 3-end separation across **`telax-manager`**, **`telax-node`**, and **`telax-client`**. Every program natively supports **3 distinct spatial skins (`E 矩阵 / Volt Matrix`, `B 清透 / Daylight Air`, `D 玻璃 / Tahoe Spatial Glass`)** and live **Chinese / English (`中文 / EN`)** switching:
 
-1. **`telax-manager` (`:8798`, UDP `:8799`)** — **Studio Governance & Control Plane**: manages user accounts (each matching **one or multiple identities** plus fine-grained capability overrides), compute node fleet, OS boot autostart, 6-digit PIN + QR pairing, and public shared resources with **manual per-user 6-level resource ACLs**.
+1. **`telax-manager` (`:8798`, UDP `:8799`)** — **Studio Governance & Control Plane (System Tray Resident)**: defaults to residing in the **OS System Tray** on launch (closing the console window hides it back to the tray while `:8798` stays online; choosing **Quit / 退出 TelaX Manager** in either the Tray Menu or System Menu Bar cleanly stops both UI and `:8798` daemon). Manages user accounts (each matching **one or multiple identities** plus capability overrides), compute node fleet, OS boot autostart, 6-digit PIN + QR pairing, and public shared resources with **manual per-user 6-level resource ACLs**.
 2. **`telax-node` (`:8791` GUI, `:8790` P2P/Dir Ceiling)** — **Compute & Directory Ceiling Workstation**: registers **compute types and quantitative metrics** (`FP16 TFLOPS`, `INT8 TOPS`, `VRAM`, concurrency), **`install_dir`**, **`download_dir`**, and **shared resource directories with local physical `MaxPermission` ceilings** (a read-only shared directory physically rejects deletion or overwrite with `403 NODE_CEILING_BLOCKED` even from `telax-manager` administrators).
 3. **`telax-client`** — **Creative Multi-Device Workbench**: supports **account registration & login**, **1-month (30-day) session keep-alive with automatic sliding renewal**, **dynamic RBAC/ACL UI visibility**, structured permission error prompts, zero-decoder 16-frame hover scrubbing, `HTTP 206 Range` P2P playback, sharded multi-GPU batches, and ABCD review pipelines.
 
