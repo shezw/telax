@@ -12,7 +12,7 @@
     @email   : hello@shezw.com
 -->
 
-# TelaX Studio (`telax` · v2.1.1)
+# TelaX Studio (`telax` · v2.2.0)
 
 **Multi-Role & Multi-Device AIGC Studio Platform** with strict 3-end separation across **`telax-manager`**, **`telax-node`**, and **`telax-client`**. Every program natively supports **3 distinct spatial skins (`E 矩阵 / Volt Matrix`, `B 清透 / Daylight Air`, `D 玻璃 / Tahoe Spatial Glass`)** and live **Chinese / English (`中文 / EN`)** switching:
 
