@@ -92,9 +92,9 @@ build_macos_dmg_bundle() {
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
-  <string>1.1.0</string>
+  <string>2.0.0</string>
   <key>CFBundleVersion</key>
-  <string>1.1.0</string>
+  <string>2.0.0</string>
   <key>LSMinimumSystemVersion</key>
   <string>11.0</string>
   <key>NSHighResolutionCapable</key>
@@ -136,21 +136,21 @@ build_macos_dmg_bundle \
   "telax-client-${LABEL}.dmg" \
   "" "" "yes"
 
-# 2. On macos-arm64, also package zero-CLI native GUI DMGs for TelaX Hub & TelaX Node
+# 2. On macos-arm64, also package zero-CLI native GUI DMGs for TelaX Manager & TelaX Node
 if [[ "${LABEL}" == "macos-arm64" ]]; then
-  if [[ ! -f "${OUT_DIR}/telax-hub-macos-arm64" || ! -f "${OUT_DIR}/telax-node-macos-arm64" ]]; then
-    echo "[MACOS] Building Go Hub & Node daemons for macos-arm64..."
-    (cd "${ROOT_DIR}/telax-hub" && CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o "${OUT_DIR}/telax-hub-macos-arm64" ./cmd/telax-hub)
+  if [[ ! -f "${OUT_DIR}/telax-manager-macos-arm64" || ! -f "${OUT_DIR}/telax-node-macos-arm64" ]]; then
+    echo "[MACOS] Building Go Manager & Node daemons for macos-arm64..."
+    (cd "${ROOT_DIR}/telax-manager" && CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o "${OUT_DIR}/telax-manager-macos-arm64" ./cmd/telax-manager)
     (cd "${ROOT_DIR}/telax-node" && CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o "${OUT_DIR}/telax-node-macos-arm64" ./cmd/telax-node)
   fi
 
   build_macos_dmg_bundle \
-    "TelaX Hub" \
-    "com.shezw.telax.hub" \
-    "telax-hub-app" \
-    "telax-hub-macos-arm64.dmg" \
-    "${OUT_DIR}/telax-hub-macos-arm64" \
-    "telax-hub-daemon" \
+    "TelaX Manager" \
+    "com.shezw.telax.manager" \
+    "telax-manager-app" \
+    "telax-manager-macos-arm64.dmg" \
+    "${OUT_DIR}/telax-manager-macos-arm64" \
+    "telax-manager-daemon" \
     "no"
 
   build_macos_dmg_bundle \

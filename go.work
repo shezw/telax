@@ -1,5 +1,5 @@
 // TelaX Studio
-// go.work    2026-12-31
+// go.work    2027-01-01
 //
 // @link    : https://github.com/shezw/telax
 // @author  : shezw
@@ -9,6 +9,6 @@ go 1.24
 
 use (
 	./telax-proto
-	./telax-hub
+	./telax-manager
 	./telax-node
 )

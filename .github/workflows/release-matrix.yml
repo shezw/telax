@@ -14,16 +14,16 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Release tag to publish or update (e.g. v1.1.0)"
+        description: "Release tag to publish or update (e.g. v2.0.0)"
         required: false
-        default: "v1.1.0"
+        default: "v2.0.0"
 
 permissions:
   contents: write
 
 jobs:
   go-matrix:
-    name: Hub (5) & Node (3) Static CLI/Headless Binaries
+    name: Manager (5) & Node (3) Static CLI/Headless Binaries
     runs-on: ubuntu-latest
     steps:
       - name: Checkout umbrella & submodules
@@ -36,18 +36,18 @@ jobs:
         with:
           go-version: "1.24"
 
-      - name: Run unit & integration tests across proto, hub, and node
-        run: go test -v ./telax-proto/... ./telax-hub/... ./telax-node/...
+      - name: Run unit & integration tests across proto, manager, and node
+        run: go test -v ./telax-proto/... ./telax-manager/... ./telax-node/...
 
       - name: Cross-compile 8 static binaries (incl. linux-arm32)
         run: ./scripts/build-matrix.sh
 
-      - name: Upload Hub & Node static binaries
+      - name: Upload Manager & Node static binaries
         uses: actions/upload-artifact@v4
         with:
           name: telax-go-binaries
           path: |
-            dist/telax-hub-*
+            dist/telax-manager-*
             dist/telax-node-*
 
   client-matrix:
@@ -156,9 +156,9 @@ jobs:
           name: telax-gui-${{ matrix.label }}
           path: |
             dist/telax-client-${{ matrix.label }}.*
-            dist/telax-hub-${{ matrix.label }}.dmg
-            dist/telax-hub-${{ matrix.label }}.msi
-            dist/telax-hub-${{ matrix.label }}.AppImage
+            dist/telax-manager-${{ matrix.label }}.dmg
+            dist/telax-manager-${{ matrix.label }}.msi
+            dist/telax-manager-${{ matrix.label }}.AppImage
             dist/telax-node-${{ matrix.label }}.dmg
             dist/telax-node-${{ matrix.label }}.msi
             dist/telax-node-${{ matrix.label }}.AppImage
@@ -185,12 +185,12 @@ jobs:
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             TAG="${REF_NAME}"
           else
-            TAG="${INPUT_TAG:-v1.1.0}"
+            TAG="${INPUT_TAG:-v2.0.0}"
           fi
           ls -lh release-staging/
           if ! gh release view "${TAG}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release create "${TAG}" -R "${GITHUB_REPOSITORY}" \
-              --title "TelaX Studio ${TAG} — Zero-CLI Native GUI & Boot Autostart Suite" \
-              --notes "Native double-clickable GUI desktop installers (.dmg / .msi / .AppImage) + headless CLI binaries across Hub, Compute Node, and Workbench Client with built-in OS boot autostart and Style B/D spatial layouts."
+              --title "TelaX Studio ${TAG} — Manager IAM/ACL, Node Directory Ceilings & 3 Dedicated UIs" \
+              --notes "Separated TelaX Manager, TelaX Node, and TelaX Client with multi-identity IAM, per-user public resource ACLs, physical Node directory permission ceilings, and 30-day sliding client keep-alive."
           fi
           gh release upload "${TAG}" release-staging/telax-* -R "${GITHUB_REPOSITORY}" --clobber

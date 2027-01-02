@@ -17,6 +17,7 @@ $ReleaseBase = if ($env:TELAX_RELEASE_BASE) { $env:TELAX_RELEASE_BASE } else { "
 $InstallDir = Join-Path $env:LOCALAPPDATA "TelaX\bin"
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
 
+if ($Role -eq "hub") { $Role = "manager" }
 $Ext = if ($Role -eq "client") { "msi" } else { "exe" }
 $Artifact = "telax-$Role-$Arch.$Ext"
 $DestPath = Join-Path $InstallDir "telax-$Role.$Ext"

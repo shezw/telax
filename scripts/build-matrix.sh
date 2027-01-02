@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # TelaX Studio
-# scripts/build-matrix.sh    2026-12-31
+# scripts/build-matrix.sh    2027-01-01
 #
 # @link    : https://github.com/shezw/telax
 # @author  : shezw
@@ -11,6 +11,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT_DIR="${ROOT_DIR}/dist"
 mkdir -p "${OUT_DIR}"
+rm -f "${OUT_DIR}"/telax-hub-*
 
 build_go_target() {
   local comp="$1"
@@ -33,12 +34,12 @@ build_go_target() {
   )
 }
 
-# 1. Server / Hub — 5 Targets (win x64, mac arm64, linux x64, linux arm64, linux arm32)
-build_go_target "hub" "${ROOT_DIR}/telax-hub" "./cmd/telax-hub" "windows-x64" "windows" "amd64"
-build_go_target "hub" "${ROOT_DIR}/telax-hub" "./cmd/telax-hub" "macos-arm64" "darwin"  "arm64"
-build_go_target "hub" "${ROOT_DIR}/telax-hub" "./cmd/telax-hub" "linux-x64"   "linux"   "amd64"
-build_go_target "hub" "${ROOT_DIR}/telax-hub" "./cmd/telax-hub" "linux-arm64" "linux"   "arm64"
-build_go_target "hub" "${ROOT_DIR}/telax-hub" "./cmd/telax-hub" "linux-arm32" "linux"   "arm" "7"
+# 1. Manager Server — 5 Targets (win x64, mac arm64, linux x64, linux arm64, linux arm32)
+build_go_target "manager" "${ROOT_DIR}/telax-manager" "./cmd/telax-manager" "windows-x64" "windows" "amd64"
+build_go_target "manager" "${ROOT_DIR}/telax-manager" "./cmd/telax-manager" "macos-arm64" "darwin"  "arm64"
+build_go_target "manager" "${ROOT_DIR}/telax-manager" "./cmd/telax-manager" "linux-x64"   "linux"   "amd64"
+build_go_target "manager" "${ROOT_DIR}/telax-manager" "./cmd/telax-manager" "linux-arm64" "linux"   "arm64"
+build_go_target "manager" "${ROOT_DIR}/telax-manager" "./cmd/telax-manager" "linux-arm32" "linux"   "arm" "7"
 
 # 2. Worker Node — 3 Targets (win x64, mac arm64, linux x64)
 build_go_target "node" "${ROOT_DIR}/telax-node" "./cmd/telax-node" "windows-x64" "windows" "amd64"

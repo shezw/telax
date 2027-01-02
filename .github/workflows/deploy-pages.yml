@@ -24,7 +24,7 @@ on:
       release_tag:
         description: "Target Release tag when sync_run_id is provided"
         required: false
-        default: "v1.1.0"
+        default: "v2.0.0"
 
 permissions:
   contents: write
@@ -60,7 +60,7 @@ jobs:
             mkdir -p "${FLAT_DIR}"
             find _harvest -type f -name "telax-*" -exec cp -f {} "${FLAT_DIR}/" \;
             if ls "${FLAT_DIR}"/telax-* >/dev/null 2>&1; then
-              gh release upload "${REL_TAG:-v1.1.0}" "${FLAT_DIR}"/telax-* -R "${GITHUB_REPOSITORY}" --clobber
+              gh release upload "${REL_TAG:-v2.0.0}" "${FLAT_DIR}"/telax-* -R "${GITHUB_REPOSITORY}" --clobber
             fi
           fi
 

@@ -90,7 +90,7 @@ function Build-TelaXMsi {
   <Product Id="*"
            Name="$ProductName"
            Language="1033"
-           Version="1.1.0.0"
+           Version="2.0.0.0"
            Manufacturer="TelaX Studio"
            UpgradeCode="$UpgradeGuid">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
@@ -167,14 +167,14 @@ Build-TelaXMsi `
     -OutMsiName "telax-client-$Label.msi" `
     -RegisterProtocol $true
 
-# 2. On windows-x64, also package zero-CLI Desktop MSI installers for TelaX Hub & TelaX Node
+# 2. On windows-x64, also package zero-CLI Desktop MSI installers for TelaX Manager & TelaX Node
 if ($Label -eq "windows-x64" -and (Get-Command go -ErrorAction SilentlyContinue)) {
-    $HubDaemon = Join-Path $OutDir "telax-hub-windows-x64.exe"
+    $ManagerDaemon = Join-Path $OutDir "telax-manager-windows-x64.exe"
     $NodeDaemon = Join-Path $OutDir "telax-node-windows-x64.exe"
-    if (-not (Test-Path $HubDaemon)) {
-        Push-Location (Join-Path $RootDir "telax-hub")
+    if (-not (Test-Path $ManagerDaemon)) {
+        Push-Location (Join-Path $RootDir "telax-manager")
         $env:CGO_ENABLED = "0"; $env:GOOS = "windows"; $env:GOARCH = "amd64"
-        go build -trimpath -ldflags="-s -w" -o $HubDaemon ./cmd/telax-hub
+        go build -trimpath -ldflags="-s -w" -o $ManagerDaemon ./cmd/telax-manager
         Pop-Location
     }
     if (-not (Test-Path $NodeDaemon)) {
@@ -185,14 +185,14 @@ if ($Label -eq "windows-x64" -and (Get-Command go -ErrorAction SilentlyContinue)
     }
 
     Build-TelaXMsi `
-        -ProductName "TelaX Hub" `
+        -ProductName "TelaX Manager" `
         -UpgradeGuid "7B4C9E2A-51D4-4E8B-9A31-6C20F18E2001" `
         -CompGuid "9D3A1F84-62C1-4B7E-8A12-3F50D29C2002" `
         -ShortcutGuid "4E2B8C19-39A5-4F1D-9B73-8A41E30D2003" `
-        -MainExeName "telax-hub.exe" `
-        -OutMsiName "telax-hub-windows-x64.msi" `
-        -DaemonSrcPath $HubDaemon `
-        -DaemonDstName "telax-hub-daemon.exe" `
+        -MainExeName "telax-manager.exe" `
+        -OutMsiName "telax-manager-windows-x64.msi" `
+        -DaemonSrcPath $ManagerDaemon `
+        -DaemonDstName "telax-manager-daemon.exe" `
         -RegisterProtocol $false
 
     Build-TelaXMsi `

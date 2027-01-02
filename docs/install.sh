@@ -41,6 +41,10 @@ if [ -z "${TARGET}" ]; then
   TARGET="${OS_NAME}-${ARCH_NAME}"
 fi
 
+if [ "${ROLE}" = "hub" ]; then
+  ROLE="manager"
+fi
+
 BIN_NAME="telax-${ROLE}"
 ARTIFACT="telax-${ROLE}-${TARGET}"
 mkdir -p "${INSTALL_DIR}"

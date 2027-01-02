@@ -27,14 +27,13 @@
   })();
   const PRIMARY_DL_BASE = `${SCRIPT_ROOT}/dl`;
 
-  // Canonical 14-target build matrix across Hub/Server (5), Compute Node (3), and Client (6)
-  // Desktop targets default to zero-CLI double-clickable GUI bundles (.dmg / .msi / .AppImage); headless/CLI scripts use raw static binaries.
+  // Canonical 14-target build matrix across Manager (5), Compute Node (3), and Client (6)
   const TARGETS = {
-    hub: [
-      { key: "windows-x64", ext: "msi", cliExt: "exe", zh: "Windows (x64 · 桌面图形安装包 .msi)", en: "Windows (x64 · GUI Installer .msi)" },
-      { key: "macos-arm64", ext: "dmg", cliExt: "", zh: "macOS (arm64 · 桌面应用 .dmg)", en: "macOS (arm64 · Desktop App .dmg)" },
-      { key: "linux-x64", ext: "AppImage", cliExt: "", zh: "Linux (x64 · 双击图形包 .AppImage)", en: "Linux (x64 · GUI .AppImage)" },
-      { key: "linux-arm64", ext: "AppImage", cliExt: "", zh: "Linux (arm64 · 双击图形包 .AppImage)", en: "Linux (arm64 · GUI .AppImage)" },
+    manager: [
+      { key: "windows-x64", ext: "msi", cliExt: "exe", zh: "Windows (x64 · 管理端图形安装包 .msi)", en: "Windows (x64 · Manager GUI .msi)" },
+      { key: "macos-arm64", ext: "dmg", cliExt: "", zh: "macOS (arm64 · 管理端桌面应用 .dmg)", en: "macOS (arm64 · Manager Desktop .dmg)" },
+      { key: "linux-x64", ext: "AppImage", cliExt: "", zh: "Linux (x64 · 管理端图形包 .AppImage)", en: "Linux (x64 · Manager GUI .AppImage)" },
+      { key: "linux-arm64", ext: "AppImage", cliExt: "", zh: "Linux (arm64 · 管理端图形包 .AppImage)", en: "Linux (arm64 · Manager GUI .AppImage)" },
       { key: "linux-arm32", ext: "", cliExt: "", zh: "Linux (arm32 · ARMv7 无头轻量网关)", en: "Linux (arm32 · ARMv7 Headless Edge)" }
     ],
     node: [
@@ -73,22 +72,22 @@
       copied: "已复制",
       clipToast: "已将 telax-pair:// 自动配对令牌写入剪贴板，首次启动免填口令！",
       tabs: {
-        hub: "主机 / 服务",
-        node: "算力节点",
-        client: "客户端"
+        manager: "管理端 Manager",
+        node: "算力节点 Node",
+        client: "客户端 Client"
       },
       blocks: {
-        hub: {
-          title: "安装主机 / 服务程序 (TelaX Hub)",
-          sub: "双击即用图形服务端（免命令行，内置一键开机自动启动与 6 位配对口令实时刷新，默认端口 :8798，不与旧版 8788 冲突）。"
+        manager: {
+          title: "安装管理端 (TelaX Manager)",
+          sub: "独立控制与权限治理中枢（默认端口 :8798）：设定多身份账户权限、管理算力节点、手动配置每个用户对应的公共资源权限。"
         },
         node: {
           title: "安装算力节点 (TelaX Node)",
-          sub: "双击打开图形节点窗口：即时自检本机 GPU/显存与 FFmpeg 可用性、一键扫描局域网主机配对、支持后台静默开机自启与 P2P 做种。"
+          sub: "独立算力与本地存储工作站（:8791）：注册算力类型与量化指标、安装与下载目录，并为各共享资源目录锁定物理最高权限上限。"
         },
         client: {
-          title: "安装客户端 (TelaX Studio)",
-          sub: "跨职能成员桌面工作台：完整支持 E 矩阵 / B 清透 / D 空间玻璃三套独立布局、16 帧零解码悬停刮擦与 ABCD 导演锁审片。"
+          title: "安装创作客户端 (TelaX Client)",
+          sub: "独立成员桌面工作台：支持账号注册登录、一个月(30天)保活与自动滑动续期，按不同身份权限动态展示可见模块与权限拦截提示。"
         }
       }
     },
@@ -112,22 +111,22 @@
       copied: "COPIED",
       clipToast: "Copied telax-pair:// token to clipboard for zero-input pairing on first launch!",
       tabs: {
-        hub: "Host / Hub",
+        manager: "Manager",
         node: "GPU Node",
         client: "Client"
       },
       blocks: {
-        hub: {
-          title: "Install Host / Server (telax-hub)",
-          sub: "Studio control plane (no GPU or large disk needed): PostgreSQL RBAC catalog, scheduler & 0-byte P2P tracker."
+        manager: {
+          title: "Install Control Plane (telax-manager)",
+          sub: "Dedicated studio governance server (:8798): multi-role IAM accounts, node fleet management & per-user public resource ACLs."
         },
         node: {
           title: "Install Compute Node (telax-node)",
-          sub: "Runs on each GPU machine: per-GPU VRAM isolation, hermetic capability packs & 16MiB LAN P2P model seeding."
+          sub: "Dedicated GPU & storage workstation (:8791): register compute types/metrics, install/download paths & physical directory permission ceilings."
         },
         client: {
           title: "Install Workbench Client (telax-client)",
-          sub: "Cross-functional desktop app: 72px pixel keycaps, 16-frame hover scrubbing, 20GB local CAS & ABCD review lock."
+          sub: "Dedicated creative app: account registration/login, 30-day keep-alive with sliding auto-renewal & RBAC-driven UI visibility."
         }
       }
     }
@@ -137,20 +136,21 @@
   const initLang = (urlParams.get("lang") || localStorage.getItem("telax_lang") || "zh").toLowerCase().startsWith("en")
     ? "en"
     : "zh";
-  const urlRole = urlParams.get("r");
+  const rawRole = (urlParams.get("r") || "").toLowerCase();
+  const urlRole = rawRole === "hub" ? "manager" : rawRole;
   const hasInvite = Boolean(urlParams.get("h") || urlParams.get("p"));
 
   const state = {
     lang: initLang,
     detectedKey: "macos-arm64",
-    activeRole: ["hub", "node", "client"].includes(urlRole) ? urlRole : (hasInvite ? "node" : "hub"),
+    activeRole: ["manager", "node", "client"].includes(urlRole) ? urlRole : (hasInvite ? "node" : "manager"),
     hubHost: (urlParams.get("h") || "").split(",").map((s) => s.trim()).filter(Boolean)[0] || "",
     pin: (urlParams.get("p") || "").replace(/[-\s]/g, ""),
     fp: (urlParams.get("f") || "").trim().toLowerCase(),
-    hubName: (urlParams.get("n") || "TelaX-Studio-Hub").trim(),
+    hubName: (urlParams.get("n") || "TelaX-Manager").trim(),
     hasUrlInvite: hasInvite,
     selectedArch: {
-      hub: "linux-x64",
+      manager: "linux-x64",
       node: "windows-x64",
       client: "macos-arm64"
     }
@@ -179,7 +179,7 @@
       } catch (_) {}
     }
     state.detectedKey = `${os}-${arch}`;
-    ["hub", "node", "client"].forEach((role) => {
+    ["manager", "node", "client"].forEach((role) => {
       const exact = TARGETS[role].find((t) => t.key === state.detectedKey);
       if (exact) {
         state.selectedArch[role] = exact.key;
@@ -223,12 +223,12 @@
     const pin = effectivePin();
     const pairURI = buildPairURI(role) || `telax-pair://join?h=${encodeURIComponent(host)}&p=${pin}&r=${role}`;
 
-    if (role === "hub") {
+    if (role === "manager") {
       const pgHint = targetObj.key === "linux-arm32" ? ' --db-dsn "postgres://telax@127.0.0.1:5432/telax"' : "";
       if (isWin) {
-        return `irm ${PAGES_ROOT}/install.ps1 -OutFile install.ps1; .\\install.ps1 -Role hub -Arch ${targetObj.key}; telax-hub.exe service install; telax-hub.exe`;
+        return `irm ${PAGES_ROOT}/install.ps1 -OutFile install.ps1; .\\install.ps1 -Role manager -Arch ${targetObj.key}; telax-manager.exe service install; telax-manager.exe`;
       }
-      return `curl -fsSL ${PAGES_ROOT}/install.sh | sh -s -- --role hub --target ${targetObj.key} && ~/.telax/bin/telax-hub service install && ~/.telax/bin/telax-hub serve --addr 0.0.0.0:8798${pgHint}`;
+      return `curl -fsSL ${PAGES_ROOT}/install.sh | sh -s -- --role manager --target ${targetObj.key} && ~/.telax/bin/telax-manager service install && ~/.telax/bin/telax-manager serve --addr 0.0.0.0:8798${pgHint}`;
     }
 
     if (role === "node") {
@@ -254,28 +254,27 @@
     const isArm32 = targetObj.key === "linux-arm32";
 
     if (state.lang === "zh") {
-      if (role === "hub") {
-        return `请在这台机器（目标架构: ${targetObj.key}）上安装并启动 TelaX Studio 主机服务 (telax-hub)：
-1. 从 ${dlURL} 下载静态二进制（或执行 ${PAGES_ROOT}/install.sh --role hub --target ${targetObj.key}），赋予可执行权限。
-2. ${isArm32 ? "当前为 linux-arm32 设备，请连接本机或局域网外部 PostgreSQL (--db-dsn)，保持 Hub 进程内存 < 25MB。" : "准备本地数据目录并启用 PostgreSQL 存储（无外部 PG 时可先用 --state-file 快速持久化启动）。"}
-3. 启动服务监听 0.0.0.0:8788（开启 UDP :8789 局域网发现），运行 \`telax-hub invite --role node --uses 5\` 并将生成的 6 位配对口令与引导链接发给我。`;
+      if (role === "manager") {
+        return `请在这台机器（目标架构: ${targetObj.key}）上安装并启动 TelaX Manager 管理中枢 (telax-manager)：
+1. 从 ${dlURL} 下载安装包或执行 ${PAGES_ROOT}/install.sh --role manager --target ${targetObj.key}。
+2. ${isArm32 ? "当前为 linux-arm32 设备，请连接本机或局域网 PostgreSQL (--db-dsn)。" : "启用开机自启 `telax-manager service install` 并启动服务监听 0.0.0.0:8798（UDP :8799 局域网发现）。"}
+3. 打开 http://127.0.0.1:8798/ 管理端配置多身份账户、公共资源逐用户 ACL，或运行 \`telax-manager invite --role node --uses 10\` 返回 6 位配对口令。`;
       }
       if (role === "node") {
-        return `请将这台 GPU 设备（目标架构: ${targetObj.key}）作为算力与 P2P 节点接入 TelaX Studio 主机 (${host})：
-1. 检查本机 GPU 驱动（nvidia-smi 或 Apple MPS）及 ffmpeg/ffprobe 可用性，并从 ${dlURL} 下载 telax-node。
-2. 使用 6 位配对口令 ${pinFmt} 执行配对接入：\`telax-node join --hub ${host} --pin ${pin}${state.fp ? " --fp " + state.fp : ""} --p2p-addr 0.0.0.0:8790 --share-dir ./shared_models\`。
-3. 确认节点已建立 /api/v1/ws/node 长连接且本机共享模型目录已完成 16MiB 分块 P2P 做种广播。`;
+        return `请将这台 GPU 设备（目标架构: ${targetObj.key}）作为算力节点接入 TelaX Manager (${host})：
+1. 从 ${dlURL} 下载安装 telax-node，启动节点工作站 (:8791) 注册算力类型、FP16/INT8 指标、安装目录、下载目录与各共享资源目录的最高物理权限上限。
+2. 使用 6 位配对口令 ${pinFmt} 接入：\`telax-node join --hub ${host} --pin ${pin}${state.fp ? " --fp " + state.fp : ""} --p2p-addr 0.0.0.0:8790\`。`;
       }
-      return `请在这台工作站（目标架构: ${targetObj.key}）部署并连接 TelaX Studio 客户端 (telax-client)：
-1. 下载安装包 ${dlURL} 完成安装，并通过配对协议 \`telax-pair://join?h=${host}&p=${pin}&r=client\` 绑定工作室主机 ${host}（口令: ${pinFmt}）。
-2. 验证 GET http://${host}/api/v1/health 与 /api/v1/nodes 在线状态；后续可通过该主机 API 协助我批量提交多卡渲染任务并导出 ABCD 审片返修报告。`;
+      return `请在这台工作站（目标架构: ${targetObj.key}）部署 TelaX Client 客户端 (telax-client)：
+1. 下载安装包 ${dlURL} 完成安装，连接 TelaX Manager ${host}。
+2. 登录或注册工作室账号（默认开启 30 天保活与自动滑动续期），验证当前账号身份可见模块与公共资源访问权限。`;
     }
 
-    if (role === "hub") {
-      return `Install and start the TelaX Studio Hub server (telax-hub) on this machine (target: ${targetObj.key}):
-1. Download the static binary from ${dlURL} (or run ${PAGES_ROOT}/install.sh --role hub --target ${targetObj.key}) and make it executable.
-2. ${isArm32 ? "On linux-arm32, connect to an external/system PostgreSQL via --db-dsn so Hub RSS stays under 25MB." : "Configure PostgreSQL persistence (or --state-file for instant zero-dependency startup)."}
-3. Start \`telax-hub serve --addr 0.0.0.0:8788\` (with UDP :8789 LAN discovery), run \`telax-hub invite --role node --uses 5\`, and return the 6-digit pairing PIN and invite URL.`;
+    if (role === "manager") {
+      return `Install and start TelaX Manager (telax-manager) on this machine (target: ${targetObj.key}):
+1. Download from ${dlURL} (or run ${PAGES_ROOT}/install.sh --role manager --target ${targetObj.key}).
+2. ${isArm32 ? "On linux-arm32, connect to PostgreSQL via --db-dsn." : "Enable boot autostart via `telax-manager service install` and start `telax-manager serve --addr 0.0.0.0:8798`."}
+3. Open http://127.0.0.1:8798/ to configure multi-role accounts & public resource ACLs, and run \`telax-manager invite --role node --uses 10\` to return the 6-digit pairing PIN.`;
     }
     if (role === "node") {
       return `Onboard this GPU machine (target: ${targetObj.key}) as a TelaX Studio worker & LAN P2P seeder node for Hub ${host}:
@@ -313,7 +312,7 @@
     $("lblInputPin").textContent = t.lblPin;
 
     const roles = [
-      { role: "hub", num: "01", icon: "server" },
+      { role: "manager", num: "01", icon: "server" },
       { role: "node", num: "02", icon: "gpu" },
       { role: "client", num: "03", icon: "client" }
     ];
@@ -382,13 +381,13 @@
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 8px;background:var(--bg-console);border:1px solid var(--border);border-radius:var(--radius-sm);">
-          ${role !== "hub" ? `
+          ${role !== "manager" ? `
             <a href="${pairURI || `telax-pair://join?h=${encodeURIComponent(effectiveHost())}&p=${effectivePin()}&r=${role}`}" style="font-family:var(--font-mono);font-size:10.5px;color:var(--cyan);text-decoration:none;display:inline-flex;align-items:center;gap:5px;">
               ${px("link", 12)}<span>${t.btnDeepLink} (telax-pair://)</span>
             </a>
           ` : `<span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);">MIRROR // PAGES CDN + RELEASE</span>`}
           <div style="display:flex;align-items:center;gap:8px;">
-            ${role !== "hub" ? `<a href="http://${effectiveHost()}/dl/${art}" style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">LAN Mirror</a>` : ""}
+            ${role !== "manager" ? `<a href="http://${effectiveHost()}/dl/${art}" style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">LAN Mirror</a>` : ""}
             <a href="${releaseHref}" target="_blank" rel="noopener" style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">GitHub Release</a>
           </div>
         </div>

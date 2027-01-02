@@ -104,15 +104,15 @@ EOF
 # 1. Always package TelaX Studio Client AppImage
 build_appimage "TelaX Studio" "telax-client" "telax-client-${LABEL}.AppImage"
 
-# 2. Also package GUI AppImages for Hub (x64 & arm64) and Node (x64)
+# 2. Also package GUI AppImages for Manager (x64 & arm64) and Node (x64)
 GOARCH_VAL="amd64"
 [[ "${LABEL}" == "linux-arm64" ]] && GOARCH_VAL="arm64"
 
 if command -v go >/dev/null 2>&1; then
-  if [[ ! -f "${OUT_DIR}/telax-hub-${LABEL}" ]]; then
-    (cd "${ROOT_DIR}/telax-hub" && CGO_ENABLED=0 GOOS=linux GOARCH="${GOARCH_VAL}" go build -trimpath -ldflags="-s -w" -o "${OUT_DIR}/telax-hub-${LABEL}" ./cmd/telax-hub)
+  if [[ ! -f "${OUT_DIR}/telax-manager-${LABEL}" ]]; then
+    (cd "${ROOT_DIR}/telax-manager" && CGO_ENABLED=0 GOOS=linux GOARCH="${GOARCH_VAL}" go build -trimpath -ldflags="-s -w" -o "${OUT_DIR}/telax-manager-${LABEL}" ./cmd/telax-manager)
   fi
-  build_appimage "TelaX Hub" "telax-hub-gui" "telax-hub-${LABEL}.AppImage" "${OUT_DIR}/telax-hub-${LABEL}" "telax-hub-daemon" "serve"
+  build_appimage "TelaX Manager" "telax-manager-gui" "telax-manager-${LABEL}.AppImage" "${OUT_DIR}/telax-manager-${LABEL}" "telax-manager-daemon" "serve"
 
   if [[ "${LABEL}" == "linux-x64" ]]; then
     if [[ ! -f "${OUT_DIR}/telax-node-linux-x64" ]]; then
