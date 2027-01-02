@@ -90,7 +90,7 @@ function Build-TelaXMsi {
   <Product Id="*"
            Name="$ProductName"
            Language="1033"
-           Version="2.0.0.0"
+           Version="2.1.0.0"
            Manufacturer="TelaX Studio"
            UpgradeCode="$UpgradeGuid">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
